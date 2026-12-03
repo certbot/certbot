@@ -147,7 +147,7 @@ class ApacheConfigurator(common.Configurator):
 
     def pick_apache_config(self, warn_on_no_mod_ssl: bool = True) -> str:
         """
-        Pick the appropriate TLS Apache configuration file for current version of Apache and OS.
+        Pick the TLS Apache configuration file for the installed Apache and OpenSSL versions.
 
         :param bool warn_on_no_mod_ssl: True if we should warn if mod_ssl is not found.
 
@@ -158,8 +158,11 @@ class ApacheConfigurator(common.Configurator):
         # So for old versions of Apache we pick a configuration without this option.
         min_openssl_version = util.parse_loose_version('1.0.2l')
         openssl_version = self.openssl_version(warn_on_no_mod_ssl)
-        if self.version < (2, 4, 11) or not openssl_version or \
-            util.parse_loose_version(openssl_version) < min_openssl_version:
+        parsed_openssl_version = (
+            util.parse_loose_version(openssl_version) if openssl_version else None
+        )
+        if (self.version < (2, 4, 11) or parsed_openssl_version is None
+                or parsed_openssl_version < min_openssl_version):
             # If we're supposed to warn about failing to find mod_ssl, we already did it in the
             # openssl_version function and don't need to do it again here.
             if openssl_version is not None:
@@ -169,6 +172,8 @@ class ApacheConfigurator(common.Configurator):
                     'configuration version, update apache.',
                     self.mod_ssl_conf)
             return apache_util.find_ssl_apache_conf("old")
+        if parsed_openssl_version >= util.parse_loose_version('3.5.0'):
+            return apache_util.find_ssl_apache_conf("pqc")
         return apache_util.find_ssl_apache_conf("current")
 
     def _override_cmds(self) -> None:

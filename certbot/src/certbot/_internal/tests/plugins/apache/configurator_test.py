@@ -1693,6 +1693,15 @@ class InstallSslOptionsConfTest(util.ApacheTest):
         assert 'current' in self.config.pick_apache_config()
         assert not has_logged_warning()
 
+        mock_openssl_version.return_value = '3.4.9'
+        selected_config = self.config.pick_apache_config()
+        assert os.path.basename(selected_config) == 'current-options-ssl-apache.conf'
+
+        mock_openssl_version.return_value = '3.5.0'
+        selected_config = self.config.pick_apache_config()
+        assert os.path.basename(selected_config) == 'pqc-options-ssl-apache.conf'
+        assert not has_logged_warning()
+
     def test_ssl_config_files_hash_in_all_hashes(self):
         """
         It is really critical that all TLS Apache config files have their SHA256 hash registered in

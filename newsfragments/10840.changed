@@ -1,0 +1,2 @@
+The Apache plugin now enables hybrid post-quantum TLS key exchange when Apache
+uses OpenSSL 3.5 or later.
