@@ -341,6 +341,7 @@ dns-feno_               Y    N    DNS Authentication using the FENO (feno.no) AP
 dns-enum_               Y    N    DNS Authentication using enum DNS
 dns-hosttech_           Y    N    DNS Authentication using the Hosttech DNS API
 dns-nicmanager_         Y    N    DNS Authentication using the nicmanager AnycastDNS API
+dns-connbyte_           Y    N    DNS Authentication using the ConnByte DNS API
 dns-realtimeregister_   Y    N    DNS Authentication using the Realtime Register API
 ======================= ==== ==== =================================================================
 
@@ -384,6 +385,7 @@ dns-realtimeregister_   Y    N    DNS Authentication using the Realtime Register
 .. _dns-enum: https://github.com/enumco/certbot-dns-enum
 .. _dns-hosttech: https://github.com/bunkerity/certbot-dns-hosttech
 .. _dns-nicmanager: https://github.com/jp1337/certbot-dns-nicmanager
+.. _dns-connbyte: https://github.com/SteffenBarthel/certbot-dns-connbyte
 .. _dns-realtimeregister: https://github.com/PJEilers/certbot-realtimeregister-dns
 
 If you're interested, you can also :ref:`write your own plugin <dev-plugin>`.
