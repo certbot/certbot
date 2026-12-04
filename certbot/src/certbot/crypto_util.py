@@ -57,7 +57,7 @@ logger = logging.getLogger(__name__)
 # High level functions
 
 def generate_key(key_size: int, key_dir: Optional[str], key_type: str = "rsa",
-                 elliptic_curve: str = "secp256r1", keyname: str = "key-certbot.pem",
+                 elliptic_curve: str = "secp384r1", keyname: str = "key-certbot.pem",
                  strict_permissions: bool = True) -> util.Key:
     """Initializes and saves a privkey.
 
@@ -82,7 +82,7 @@ def generate_key(key_size: int, key_dir: Optional[str], key_type: str = "rsa",
     """
     try:
         key_pem = make_key(
-            bits=key_size, elliptic_curve=elliptic_curve or "secp256r1", key_type=key_type,
+            bits=key_size, elliptic_curve=elliptic_curve or "secp384r1", key_type=key_type,
         )
     except ValueError as err:
         logger.debug("", exc_info=True)
