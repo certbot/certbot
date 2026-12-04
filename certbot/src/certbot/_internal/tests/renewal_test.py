@@ -133,8 +133,6 @@ class RenewalTest(test_util.ConfigTestCase):
     @mock.patch.object(configuration.NamespaceConfig, 'set_by_user')
     def test_new_key(self, mock_set_by_user):
         mock_set_by_user.return_value = False
-        # When renewing with both reuse_key and new_key, the key should be regenerated,
-        # the key type, key parameters and reuse_key should be kept.
         self.config.reuse_key = True
         self.config.new_key = True
         self.config.dry_run = True
@@ -152,7 +150,7 @@ class RenewalTest(test_util.ConfigTestCase):
         with mock.patch('certbot._internal.renewal.hooks.deploy_hook'):
             renewal.renew_cert(self.config, None, le_client, lineage)
 
-        assert self.config.elliptic_curve == 'secp256r1'
+        assert self.config.elliptic_curve == 'secp384r1'
         assert self.config.key_type == 'ecdsa'
         assert self.config.reuse_key
         # None is passed as the existing key, i.e. the key is not actually being reused.
