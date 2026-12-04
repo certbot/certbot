@@ -737,7 +737,7 @@ def test_ec_256_with_reuse_key(context: IntegrationTestsContext) -> None:
     assert_saved_lineage_option(context.config_dir, certname, 'elliptic_curve', 'secp256r1')
     privkey1, _ = private_key(1)
     # remove the curve renewal param to simulate a key generated when P-256 was the default
-    rm_saved_lineage_option(context.config_dir, certname, 'elliptic_curve')
+    misc.rm_saved_lineage_option(context.config_dir, certname, 'elliptic_curve')
 
     # renew: changing --elliptic-curve without specifying --no-reuse-key should error
     with pytest.raises(subprocess.CalledProcessError) as error:
