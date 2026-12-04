@@ -335,3 +335,22 @@ def set_ari_response(certificate_pem: str, response_json: str) -> None:
     if resp.status_code != 200:
         print(f'setting renewal info: {resp.status_code} {resp.text}')
     assert resp.status_code == 200
+
+
+def rm_saved_lineage_option(config_dir: str, lineage: str, option: str) -> None:
+    """
+    Removes an option from the lineage config file.
+    :param str config_dir: location of the certbot configuration
+    :param str lineage: lineage domain name
+    :param str option: the option key
+    """
+    config_path = os.path.join(config_dir, 'renewal', f'{lineage}.conf')
+    with open(config_path, 'r') as file_h:
+        new_file_lines = [line for line in file_h.readlines() if not line.startswith(option)]
+
+    with open(config_path, 'w') as file_h:
+        file_h.writelines(new_file_lines)
+
+    # sanity check that we've removed it
+    with open(config_path, 'r') as file_h:
+        assert f'{option} = ' not in file_h.read()

@@ -702,16 +702,42 @@ def test_ec_256_to_384_switch(context: IntegrationTestsContext) -> None:
     certname = context.get_domain('newkey')
 
     # first setup a cert with a P-256 key
-    context.certbot(['--domains', certname, '--reuse-key',
-                     '--key-type', 'ecdsa', '--elliptic-curve', 'secp256r1'])
+    context.certbot(['--domains', certname, '--key-type', 'ecdsa', '--elliptic-curve', 'secp256r1'])
+    assert_saved_lineage_option(context.config_dir, certname, 'elliptic_curve', 'secp256r1')
     privkey1, _ = private_key(1)
+    # remove the curve renewal param to simulate a key generated when P-256 was the default
+    misc.rm_saved_lineage_option(context.config_dir, certname, 'elliptic_curve')
 
-    # renew: --new-key should replace the key, but keep reuse_key and the key type + params
-    context.certbot(['renew', '--cert-name', certname, '--new-key'])
+    # a basic renew should result in a new P-384 key
+    context.certbot(['renew', '--cert-name', certname])
     privkey2, privkey2_path = private_key(2)
     assert privkey1 != privkey2
+    assert_elliptic_key(privkey2_path, SECP384R1)
+
+    # certonly should replace the key with a new P-384 key
+    context.certbot(['certonly', '-d', certname, '--reuse-key', '--new-key'])
+    privkey3, privkey3_path = private_key(3)
+    assert privkey2 != privkey3
     assert_saved_lineage_option(context.config_dir, certname, 'reuse_key', 'True')
-    assert_elliptic_key(privkey2_path, SECP256R1)
+    assert_elliptic_key(privkey3_path, SECP384R1)
+
+
+def test_ec_256_with_reuse_key(context: IntegrationTestsContext) -> None:
+    """Ditto to above, but with --reuse-key"""
+    def private_key(generation: int) -> tuple[str, str]:
+        pk_path = join(context.config_dir, f'archive/{certname}/privkey{generation}.pem')
+        with open(pk_path, 'r') as file:
+            return file.read(), pk_path
+
+    certname = context.get_domain('newkey')
+
+    # first setup a cert with a P-256 key
+    context.certbot(['--domains', certname, '--reuse-key',
+                     '--key-type', 'ecdsa', '--elliptic-curve', 'secp256r1'])
+    assert_saved_lineage_option(context.config_dir, certname, 'elliptic_curve', 'secp256r1')
+    privkey1, _ = private_key(1)
+    # remove the curve renewal param to simulate a key generated when P-256 was the default
+    rm_saved_lineage_option(context.config_dir, certname, 'elliptic_curve')
 
     # renew: changing --elliptic-curve without specifying --no-reuse-key should error
     with pytest.raises(subprocess.CalledProcessError) as error:
@@ -721,16 +747,9 @@ def test_ec_256_to_384_switch(context: IntegrationTestsContext) -> None:
     # renew: changing --elliptic-curve with --no-reuse-key should work
     context.certbot(['renew', '--cert-name', certname, '--elliptic-curve', 'secp384r1',
                           '--no-reuse-key'])
-    privkey3, privkey3_path = private_key(3)
-    assert privkey2 != privkey3
-    assert_elliptic_key(privkey3_path, SECP384R1)
-
-    # certonly: it should replace the key with the new default (P-384)
-    context.certbot(['certonly', '-d', certname, '--reuse-key', '--new-key'])
-    privkey4, privkey4_path = private_key(4)
-    assert privkey3 != privkey4
-    assert_saved_lineage_option(context.config_dir, certname, 'reuse_key', 'True')
-    assert_elliptic_key(privkey4_path, SECP384R1)
+    privkey2, privkey2_path = private_key(2)
+    assert privkey1 != privkey2
+    assert_elliptic_key(privkey2_path, SECP384R1)
 
 
 def test_new_key(context: IntegrationTestsContext) -> None:
