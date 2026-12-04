@@ -138,6 +138,7 @@ def make_lineage(config_dir: str, testfile: str, ec: bool = True) -> str:
     :param str config_dir: path to the configuration directory
     :param str testfile: configuration file to base the lineage on
     :param bool ec: True if we generate the lineage with an ECDSA key
+    :param Optional[str] archive_suffix: an optional suffix to add to the archive path
 
     :returns: path to the renewal conf file for the created lineage
     :rtype: str
