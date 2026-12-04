@@ -152,7 +152,7 @@ class RenewalTest(test_util.ConfigTestCase):
         with mock.patch('certbot._internal.renewal.hooks.deploy_hook'):
             renewal.renew_cert(self.config, None, le_client, lineage)
 
-        assert self.config.elliptic_curve == 'secp256r1'
+        assert self.config.elliptic_curve == 'secp384r1'
         assert self.config.key_type == 'ecdsa'
         assert self.config.reuse_key
         # None is passed as the existing key, i.e. the key is not actually being reused.
