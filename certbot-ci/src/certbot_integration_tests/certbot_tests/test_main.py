@@ -719,7 +719,8 @@ def test_ec_256_to_384_switch(context: IntegrationTestsContext) -> None:
     assert 'Unable to change the --elliptic-curve' in error.value.stderr
 
     # renew: changing --elliptic-curve with --no-reuse-key should work
-    context.certbot(['renew', '--cert-name', certname, '--elliptic-curve', 'secp384r1', '--no-reuse-key'])
+    context.certbot(['renew', '--cert-name', certname, '--elliptic-curve', 'secp384r1',
+                          '--no-reuse-key'])
     privkey3, privkey3_path = private_key(3)
     assert privkey2 != privkey3
     assert_elliptic_key(privkey3_path, SECP384R1)
