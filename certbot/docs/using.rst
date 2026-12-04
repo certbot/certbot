@@ -505,9 +505,12 @@ RSA and ECDSA keys
 Certbot supports two certificate private key algorithms: ``rsa`` and ``ecdsa``.
 
 As of version 5.11.0, Certbot defaults to ECDSA ``secp384r1`` (P-384)
-certificate private keys for all new certificates. New and renewed certificates
-will switch to using P-384 by default, but if you want to continue using P-256,
-that can be specified with the `--elliptic-curve` option.
+certificate private keys for all new certificates. New and renewed ECDSA
+certificates will switch to using P-384 by default, but if you want to continue
+using P-256, that can be specified with the ``--elliptic-curve`` option. Renewed
+certificates using ``--reuse-key`` and ones where the curve is set explicitly
+will continue using their existing curve. Existing RSA certificates will continue
+to renew using RSA.
 
 The type of key used by Certbot can be controlled through the ``--key-type`` option.
 You can use the ``--elliptic-curve`` option to control the curve used in ECDSA
