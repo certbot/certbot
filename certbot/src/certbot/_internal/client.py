@@ -413,7 +413,6 @@ class Client:
                     bits=key_size,
                     elliptic_curve=elliptic_curve,
                     key_type=self.config.key_type,
-
                 ),
             )
             csr = util.CSR(file=None, form="pem",

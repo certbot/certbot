@@ -739,6 +739,12 @@ def test_ec_256_with_reuse_key(context: IntegrationTestsContext) -> None:
     # remove the curve renewal param to simulate a key generated when P-256 was the default
     misc.rm_saved_lineage_option(context.config_dir, certname, 'elliptic_curve')
 
+    # renew: a plain renew with --reuse-key saved should work, and the key should still be p256
+    context.certbot(['renew', '--cert-name', certname])
+    privkey2, privkey2_path = private_key(2)
+    assert privkey1 == privkey2
+    assert_elliptic_key(privkey2_path, SECP256R1)
+
     # renew: changing --elliptic-curve without specifying --no-reuse-key should error
     with pytest.raises(subprocess.CalledProcessError) as error:
         context.certbot(['renew', '--cert-name', certname, '--elliptic-curve', 'secp384r1'])
@@ -747,9 +753,9 @@ def test_ec_256_with_reuse_key(context: IntegrationTestsContext) -> None:
     # renew: changing --elliptic-curve with --no-reuse-key should work
     context.certbot(['renew', '--cert-name', certname, '--elliptic-curve', 'secp384r1',
                           '--no-reuse-key'])
-    privkey2, privkey2_path = private_key(2)
-    assert privkey1 != privkey2
-    assert_elliptic_key(privkey2_path, SECP384R1)
+    privkey3, privkey3_path = private_key(3)
+    assert privkey2 != privkey3
+    assert_elliptic_key(privkey3_path, SECP384R1)
 
 
 def test_new_key(context: IntegrationTestsContext) -> None:
