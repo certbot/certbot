@@ -878,7 +878,7 @@ def test_renew_with_ec_keys(context: IntegrationTestsContext) -> None:
     # consistent with the behavior of certonly.
     context.certbot(['certonly', '--force-renewal', '-d', certname])
     key3 = join(context.config_dir, 'archive', certname, 'privkey3.pem')
-    assert 280 < os.stat(key2).st_size < 320  # ec keys of 384 bits are ~310 bytes
+    assert 280 < os.stat(key3).st_size < 320  # ec keys of 384 bits are ~310 bytes
     assert_elliptic_key(key3, SECP384R1)
 
     # When running non-interactively, specifying a different --key-type requires user confirmation
@@ -897,7 +897,7 @@ def test_renew_with_ec_keys(context: IntegrationTestsContext) -> None:
     # --key-type to be set to not apply to the renew subcommand.
     context.certbot(['renew', '--force-renewal', '--key-type', 'ecdsa'])
     key5 = join(context.config_dir, 'archive', certname, 'privkey5.pem')
-    assert 280 < os.stat(key2).st_size < 320  # ec keys of 384 bits are ~310 bytes
+    assert 280 < os.stat(key5).st_size < 320  # ec keys of 384 bits are ~310 bytes
     assert_elliptic_key(key5, SECP384R1)
 
 
