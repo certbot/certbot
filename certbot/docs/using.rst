@@ -889,7 +889,7 @@ If this is successful, the new renewal options will be saved and will apply to f
 You will need to specify the ``--cert-name``, which can be found by running ``certbot certificates``.
 
 A list of common options that may be updated with the ``reconfigure`` command can be found by running
-``certbot help reconfigure``.
+``certbot --help reconfigure``, with additional options in the "Security" section of ``certbot --help all``.
 
 As a practical example, if you were using the ``webroot`` authenticator and had relocated your website to another directory,
 you can change the ``--webroot-path`` to the new directory using the following command:
@@ -1266,7 +1266,8 @@ of Certbot. Certificate-specific configuration choices are stored in the ``.conf
 files that can be found in ``/etc/letsencrypt/renewal``. See
 `Modifying the Renewal Configuration of Existing Certificates`_ for more information
 about modifying certificate-specific options. Note that it is not recommended to modify
-these certificate-specific renewal configuration files manually.
+these certificate-specific renewal configuration files manually, and commands such as
+``certbot renew`` may ignore or overwrite your modifications.
 
 By default no cli.ini file is created (though it may exist already if you installed Certbot
 via a package manager, for instance).
