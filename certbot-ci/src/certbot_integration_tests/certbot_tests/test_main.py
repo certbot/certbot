@@ -768,7 +768,7 @@ def test_new_key(context: IntegrationTestsContext) -> None:
     certname = context.get_domain('newkey')
 
     context.certbot(['--domains', certname, '--reuse-key',
-                     '--key-type', 'ecdsa', '--elliptic-curve', 'secp384r1'])
+                     '--key-type', 'ecdsa', '--elliptic-curve', 'secp521r1'])
     privkey1, _ = private_key(1)
 
     # renew: --new-key should replace the key, but keep reuse_key and the key type + params
@@ -776,9 +776,9 @@ def test_new_key(context: IntegrationTestsContext) -> None:
     privkey2, privkey2_path = private_key(2)
     assert privkey1 != privkey2
     assert_saved_lineage_option(context.config_dir, certname, 'reuse_key', 'True')
-    assert_elliptic_key(privkey2_path, SECP384R1)
+    assert_elliptic_key(privkey2_path, SECP521R1)
 
-    # certonly: it should replace the key
+    # certonly: it should replace the key but the elliptic curve will change to the default
     context.certbot(['certonly', '-d', certname, '--reuse-key', '--new-key'])
     privkey3, privkey3_path = private_key(3)
     assert privkey2 != privkey3
