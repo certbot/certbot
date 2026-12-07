@@ -889,7 +889,7 @@ If this is successful, the new renewal options will be saved and will apply to f
 You will need to specify the ``--cert-name``, which can be found by running ``certbot certificates``.
 
 A list of common options that may be updated with the ``reconfigure`` command can be found by running
-``certbot --help reconfigure``, with additional options in the "Security" section of ``certbot --help all``.
+``certbot --help reconfigure``, with additional options in ``certbot --help all``.
 
 As a practical example, if you were using the ``webroot`` authenticator and had relocated your website to another directory,
 you can change the ``--webroot-path`` to the new directory using the following command:
@@ -1262,18 +1262,18 @@ Configuration file
 ==================
 
 Certbot accepts a global configuration file that applies its options to all invocations
-of Certbot. Certificate-specific configuration choices are stored in the ``.conf``
-files that can be found in ``/etc/letsencrypt/renewal``. See
-`Modifying the Renewal Configuration of Existing Certificates`_ for more information
-about modifying certificate-specific options. Note that it is not recommended to modify
-these certificate-specific renewal configuration files manually, and commands such as
-``certbot renew`` may ignore or overwrite your modifications.
+of Certbot, and stores certificate-specific configuration choices in the ``.conf`` files
+that can be found in ``/etc/letsencrypt/renewal``. Note it is not recommended to modify
+the certificate-specific renewal configuration files manually (the format is different
+from cli.ini, and errors will result in silently rewriting the file). Instead modify
+the global cli.ini, or see `Modifying the Renewal Configuration of Existing Certificates`_
+for information about modifying certificate-specific options.
 
 By default no cli.ini file is created (though it may exist already if you installed Certbot
 via a package manager, for instance).
 After creating one it is possible to specify the location of this configuration file with
 ``certbot --config cli.ini`` (or shorter ``-c cli.ini``). An
-example configuration file is shown below:
+example global configuration file is shown below:
 
 .. include:: ../examples/cli.ini
    :code: ini
