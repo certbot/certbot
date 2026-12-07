@@ -394,8 +394,8 @@ def _ari_renewal_time(lineage: storage.RenewableCert,
         # We want to stop errors around ARI preventing renewal so we catch all exceptions here
         # with a warning asking users to tell us about any problems they are experiencing
         logger.warning("An error occurred requesting ACME Renewal Information (ARI). If this "
-                       "problem persists and you think it's a bug in Certbot, please open an "
-                       "issue at https://github.com/certbot/certbot/issues/new/choose.")
+                       "problem persists and you think it's a bug in Certbot, please open a "
+                       "discussion at https://github.com/certbot/certbot/discussions/new/choose.")
         logger.debug("Error while requesting ARI was:", exc_info=True)
         retry_after = datetime.datetime.now() + datetime.timedelta(seconds=60 * 60 * 6)
 

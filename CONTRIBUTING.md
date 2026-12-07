@@ -22,7 +22,7 @@ to the Sphinx generated docs is provided below.
 
 Hi! Welcome to the Certbot project. We look forward to collaborating with you.
 
-If you're reporting a bug in Certbot. Please open an issue: https://github.com/certbot/certbot/issues/new/choose.
+If you're reporting a bug in Certbot, please start by opening a discussion on GitHub: https://github.com/certbot/certbot/discussions/new/choose.
 
 If you're having trouble using Certbot and aren't sure you've found a bug, please first try asking for help at https://community.letsencrypt.org/. There is a much larger community there of people familiar with the project who will be able to more quickly answer your questions.
 
