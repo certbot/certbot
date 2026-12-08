@@ -512,12 +512,12 @@ want to continue using P-256 for some reason, that can be specified with the
 to renew using RSA.
 
 .. warning:: If your P-256 certificate was initially issued with ``--reuse-key``
-set, ``certbot renew`` will reuse that insecure key. To generate a more secure
-P-384 key while retaining your key's ``reuse_key`` setting, manually run
-``certbot renew`` with ``--reuse-key --new-key``. Be mindful that running
-``certbot certonly`` generally will not retain a key's settings (e.g.
-``reuse_key``), so if you use ``certbot certonly``, be sure to enumerate
-settings you want to retain as CLI options.
+   set, ``certbot renew`` will reuse that insecure key. To generate a more secure
+   P-384 key while retaining your key's ``reuse_key`` setting, manually run
+   ``certbot renew`` with ``--reuse-key --new-key``. Be mindful that running
+   ``certbot certonly`` generally will not retain a key's settings (e.g.
+   ``reuse_key``), so if you use ``certbot certonly``, be sure to enumerate
+   settings you want to retain as CLI options.
 
 The type of key used by Certbot can be controlled through the ``--key-type`` option.
 You can use the ``--elliptic-curve`` option to control the curve used in ECDSA
