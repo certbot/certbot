@@ -348,7 +348,8 @@ def _avoid_reuse_key_conflicts(config: configuration.NamespaceConfig,
     # The remaining cases where conflicts are present:
     # - --key-type is set on the CLI and doesn't match the stored private key
     # - It's an RSA key and --rsa-key-size is set and doesn't match
-    # - It's an ECDSA key and --eliptic-curve is set and doesn't match
+    # - It's an ECDSA key, the curves don't match, and it's not a case where we're
+    #   updating insecure P-256 keys to the new default.
     potential_conflicts = [
         ("--key-type",
          lambda: kt != lineage.private_key_type.lower()),
@@ -356,7 +357,9 @@ def _avoid_reuse_key_conflicts(config: configuration.NamespaceConfig,
          lambda: kt == "rsa" and config.rsa_key_size != lineage.rsa_key_size),
         ("--elliptic-curve",
          lambda: kt == "ecdsa" and lineage.elliptic_curve and \
-                 config.elliptic_curve.lower() != lineage.elliptic_curve.lower())
+                 config.elliptic_curve.lower() != lineage.elliptic_curve.lower() and \
+                 (cli.set_by_cli('elliptic_curve') or
+                  lineage.elliptic_curve.lower() != "secp256r1")),
     ]
 
     for conflict in potential_conflicts:
