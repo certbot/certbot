@@ -758,6 +758,37 @@ def test_ec_256_with_reuse_key(context: IntegrationTestsContext) -> None:
     assert_elliptic_key(privkey3_path, SECP384R1)
 
 
+def test_certonly_does_not_downgrade_ecdsa(context: IntegrationTestsContext) -> None:
+    """although we do want to upgrade a default p256 -> p384, we don't want to downgrade a
+    user-specified p521 -> p384"""
+    def private_key(generation: int) -> tuple[str, str]:
+        pk_path = join(context.config_dir, f'archive/{certname}/privkey{generation}.pem')
+        with open(pk_path, 'r') as file:
+            return file.read(), pk_path
+    certname = context.get_domain('bigkey')
+    key_path = join(context.config_dir, 'live', certname, 'privkey.pem')
+
+    context.certbot(['certonly', '-d', certname, '--reuse-key', '--elliptic-curve', 'secp521r1'])
+    privkey1, privkey1_path = private_key(1)
+    assert_elliptic_key(key_path, SECP521R1)
+    assert_saved_lineage_option(context.config_dir, certname, 'reuse_key', 'True')
+    assert_saved_lineage_option(context.config_dir, certname, 'elliptic_curve', 'secp521r1')
+
+    with pytest.raises(subprocess.CalledProcessError) as error:
+        context.certbot(['certonly', '-d', certname])
+    assert 'Unable to change the --elliptic-curve' in error.value.stderr
+
+    with pytest.raises(subprocess.CalledProcessError) as error:
+        context.certbot(['certonly', '-d', certname, '--reuse-key'])
+    assert 'Unable to change the --elliptic-curve' in error.value.stderr
+
+    # running certonly w/ --new-key should work, and will replace the key with the current default
+    context.certbot(['certonly', '-d', certname, '--new-key'])
+    privkey2, privkey2_path = private_key(2)
+    assert privkey1 != privkey2
+    assert_elliptic_key(privkey2_path, SECP384R1)
+
+
 def test_new_key(context: IntegrationTestsContext) -> None:
     """Tests --new-key and its interactions with --reuse-key"""
     def private_key(generation: int) -> tuple[str, str]:
