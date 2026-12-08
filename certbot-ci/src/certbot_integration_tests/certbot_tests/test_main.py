@@ -960,6 +960,44 @@ def _key_reuse_case_id(case: KeyReuseCase) -> str:
         expected_outcome='curve_conflict', expected_curve_in_renewal_conf=None,
     ),
     # END OF "certbot certonly --reuse-key" TESTS
+
+    # START OF "certbot certonly" TESTS WITH REUSE_KEY SAVED ONLY IN THE RENEWAL FILE
+    #
+    # For P-256 and P-384, we expect Certbot to issue a new P-384 key which
+    # translates into "migrated" for P-256 and "rotated" for P-384. For P-521,
+    # we expect Certbot to error.
+    #
+    # P-256 tests
+    KeyReuseCase(
+        initial_curve=SECP256R1, curve_in_renewal_conf=False, reuse_key_in_renewal_conf=True,
+        subcommand='certonly', reuse_key_on_cli=False,
+        expected_outcome='migrated', expected_curve_in_renewal_conf=None,
+    ),
+    KeyReuseCase(
+        initial_curve=SECP256R1, curve_in_renewal_conf=True, reuse_key_in_renewal_conf=True,
+        subcommand='certonly', reuse_key_on_cli=False,
+        expected_outcome='migrated', expected_curve_in_renewal_conf=None,
+    ),
+
+    # P-384 tests
+    KeyReuseCase(
+        initial_curve=SECP384R1, curve_in_renewal_conf=False, reuse_key_in_renewal_conf=True,
+        subcommand='certonly', reuse_key_on_cli=False,
+        expected_outcome='rotated', expected_curve_in_renewal_conf=None,
+    ),
+    KeyReuseCase(
+        initial_curve=SECP384R1, curve_in_renewal_conf=True, reuse_key_in_renewal_conf=True,
+        subcommand='certonly', reuse_key_on_cli=False,
+        expected_outcome='rotated', expected_curve_in_renewal_conf=None,
+    ),
+
+    # P-521 test
+    KeyReuseCase(
+        initial_curve=SECP521R1, curve_in_renewal_conf=True, reuse_key_in_renewal_conf=True,
+        subcommand='certonly', reuse_key_on_cli=False,
+        expected_outcome='curve_conflict', expected_curve_in_renewal_conf=None,
+    ),
+    # END OF "certbot certonly" TESTS WITH REUSE_KEY SAVED ONLY IN THE RENEWAL FILE
 ], ids=_key_reuse_case_id)
 def test_ecdsa_key_reuse(context: IntegrationTestsContext, case: KeyReuseCase) -> None:
     """Exercise key reuse and curve selection when renewing or replacing an ECDSA certificate."""
