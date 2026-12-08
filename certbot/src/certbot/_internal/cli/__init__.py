@@ -297,8 +297,8 @@ def prepare_and_parse_args(plugins: plugins_disco.PluginsRegistry, args: list[st
         help=config_help("no_verify_ssl"),
         default=flag_default("no_verify_ssl"))
     helpful.add(
-        ["testing", "standalone", "manual", "certonly", "renew", "reconfigure"], "--http-01-port", type=int,
-        dest="http01_port",
+        ["testing", "standalone", "manual", "certonly", "renew", "reconfigure"], "--http-01-port",
+        type=int, dest="http01_port",
         default=flag_default("http01_port"), help=config_help("http01_port"))
     helpful.add(
         ["testing", "standalone", "certonly", "renew", "reconfigure"], "--http-01-address",
@@ -317,8 +317,8 @@ def prepare_and_parse_args(plugins: plugins_disco.PluginsRegistry, args: list[st
         ["security", "certonly", "renew", "reconfigure"], "--rsa-key-size", type=int, metavar="N",
         default=flag_default("rsa_key_size"), help=config_help("rsa_key_size"))
     helpful.add(
-        ["security", "certonly", "renew", "reconfigure"], "--key-type", choices=['rsa', 'ecdsa'], type=str,
-        default=flag_default("key_type"), help=config_help("key_type"))
+        ["security", "certonly", "renew", "reconfigure"], "--key-type", choices=['rsa', 'ecdsa'],
+        type=str, default=flag_default("key_type"), help=config_help("key_type"))
     helpful.add(
         ["security", "certonly", "renew", "reconfigure"], "--elliptic-curve", type=str, choices=[
             'secp256r1',
