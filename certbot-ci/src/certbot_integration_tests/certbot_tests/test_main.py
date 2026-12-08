@@ -788,7 +788,66 @@ def _key_reuse_case_id(case: KeyReuseCase) -> str:
 
     # END OF NON-REUSE_KEY TEST CASES
 
-    # Reuse requested in the renewal configuration or on the command line.
+    # START OF "certbot renew", EXPLICIT CURVE, AND REUSE_KEY TESTS. THESE SHOULD
+    # ALL ALSO PROBABLY PASS BEFORE WE SHIP.
+    #
+    # With an explicit curve and an unambigous reuse_key value, "certbot renew"
+    # should reuse the key. These tests cover all cases of reuse_key in the
+    # renewal conf file, the command line, or both.
+    #
+    # P-256 tests
+    KeyReuseCase(
+        initial_curve=SECP256R1, curve_in_renewal_conf=True, reuse_key_in_renewal_conf=True,
+        subcommand='renew', reuse_key_on_cli=False,
+        expected_outcome='reused', expected_curve_in_renewal_conf='secp256r1',
+    ),
+    KeyReuseCase(
+        initial_curve=SECP256R1, curve_in_renewal_conf=True, reuse_key_in_renewal_conf=False,
+        subcommand='renew', reuse_key_on_cli=True,
+        expected_outcome='reused', expected_curve_in_renewal_conf='secp256r1',
+    ),
+    KeyReuseCase(
+        initial_curve=SECP256R1, curve_in_renewal_conf=True, reuse_key_in_renewal_conf=True,
+        subcommand='renew', reuse_key_on_cli=True,
+        expected_outcome='reused', expected_curve_in_renewal_conf='secp256r1',
+    ),
+
+    # P-384 tests
+    KeyReuseCase(
+        initial_curve=SECP384R1, curve_in_renewal_conf=True, reuse_key_in_renewal_conf=True,
+        subcommand='renew', reuse_key_on_cli=False,
+        expected_outcome='reused', expected_curve_in_renewal_conf='secp384r1',
+    ),
+    KeyReuseCase(
+        initial_curve=SECP384R1, curve_in_renewal_conf=True, reuse_key_in_renewal_conf=False,
+        subcommand='renew', reuse_key_on_cli=True,
+        expected_outcome='reused', expected_curve_in_renewal_conf='secp384r1',
+    ),
+    KeyReuseCase(
+        initial_curve=SECP384R1, curve_in_renewal_conf=True, reuse_key_in_renewal_conf=True,
+        subcommand='renew', reuse_key_on_cli=True,
+        expected_outcome='reused', expected_curve_in_renewal_conf='secp384r1',
+    ),
+
+    # P-521 tests
+    KeyReuseCase(
+        initial_curve=SECP521R1, curve_in_renewal_conf=True, reuse_key_in_renewal_conf=True,
+        subcommand='renew', reuse_key_on_cli=False,
+        expected_outcome='reused', expected_curve_in_renewal_conf='secp521r1',
+    ),
+    KeyReuseCase(
+        initial_curve=SECP521R1, curve_in_renewal_conf=True, reuse_key_in_renewal_conf=False,
+        subcommand='renew', reuse_key_on_cli=True,
+        expected_outcome='reused', expected_curve_in_renewal_conf='secp521r1',
+    ),
+    KeyReuseCase(
+        initial_curve=SECP521R1, curve_in_renewal_conf=True, reuse_key_in_renewal_conf=True,
+        subcommand='renew', reuse_key_on_cli=True,
+        expected_outcome='reused', expected_curve_in_renewal_conf='secp521r1',
+    ),
+    # END OF "certbot renew", EXPLICIT CURVE, AND REUSE_KEY TESTS
+
+    # Reuse requested in the renewal configuration or on the command line, with no curve saved.
     KeyReuseCase(
         initial_curve=SECP256R1, curve_in_renewal_conf=False, reuse_key_in_renewal_conf=True,
         subcommand='renew', reuse_key_on_cli=False,
