@@ -1,4 +1,5 @@
 """Module executing integration tests against certbot core."""
+# pylint: disable=too-many-lines
 import json
 import os
 from os.path import exists
@@ -769,7 +770,7 @@ def test_certonly_does_not_downgrade_ecdsa(context: IntegrationTestsContext) -> 
     key_path = join(context.config_dir, 'live', certname, 'privkey.pem')
 
     context.certbot(['certonly', '-d', certname, '--reuse-key', '--elliptic-curve', 'secp521r1'])
-    privkey1, privkey1_path = private_key(1)
+    privkey1, _ = private_key(1)
     assert_elliptic_key(key_path, SECP521R1)
     assert_saved_lineage_option(context.config_dir, certname, 'reuse_key', 'True')
     assert_saved_lineage_option(context.config_dir, certname, 'elliptic_curve', 'secp521r1')
