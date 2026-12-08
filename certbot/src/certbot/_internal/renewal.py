@@ -534,8 +534,9 @@ def _avoid_reuse_key_conflicts(config: configuration.NamespaceConfig,
          lambda: kt == "rsa" and config.rsa_key_size != lineage.rsa_key_size),
         ("--elliptic-curve",
          lambda: kt == "ecdsa" and lineage.elliptic_curve and \
-                 config.set_by_user('elliptic_curve') and \
-                 config.elliptic_curve.lower() != lineage.elliptic_curve.lower())
+                 config.elliptic_curve.lower() != lineage.elliptic_curve.lower() and \
+                 (config.set_by_user('elliptic_curve') or
+                  lineage.elliptic_curve.lower() != "secp256r1")),
     ]
 
     for conflict in potential_conflicts:
