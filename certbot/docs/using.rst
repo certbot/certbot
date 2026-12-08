@@ -518,7 +518,7 @@ certificates will continue to renew using RSA.
    to a more secure P-384 key while retaining your key's ``reuse_key`` setting, you
    have two options:
 
-   1. If ALL of your certificates use ``--reuse-key``, you can migrate them all at once by manually running ``certbot renew --force-renew --reuse-key --new-key --elliptic-curve secp384r1``
+   1. If ALL of your certificates use ``--reuse-key``, you can migrate them all at once by manually running ``certbot renew --force-renewal --reuse-key --new-key --elliptic-curve secp384r1``
 
    2. If only some of your certificates use ``--reuse-key``, you'll need to run the invocation above for each certificate along with ``--cert-name YOUR_CERT_NAME``. You can get a list of your certificate names with ``certbot certificates``.
 
