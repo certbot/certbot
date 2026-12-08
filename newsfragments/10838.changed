@@ -1,0 +1,8 @@
+The default ECDSA curve type is now `secp384r1` (P-384). This is due to a [recent advisory from the NSA](https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF) in which P-256 is no longer recommended. For most users, new certificates and certificate renewals will automatically switch to using P-384. If you don't want to wait for your certificates to renew automatically, you can run `certbot renew --force-renewal`, though you may run into rate limits. If for some reason you need to keep using P-256 keys, you can specify that curve with any of certbot's commands using `--elliptic-curve secp256r1`.
+
+If your P-256 certificate was initially issued with `--reuse-key` set, `certbot renew` will reuse that insecure key. To migrate your certificate to a more secure P-384 key while retaining your key's `reuse_key` setting, you have two options:
+
+1. If ALL of your certificates use `--reuse-key`, you can migrate them all at once by manually running `certbot renew --force-renewal --reuse-key --new-key --elliptic-curve secp384r1`
+2. If only some of your certificates use `--reuse-key`, you'll need to run the invocation above for each certificate along with `--cert-name YOUR_CERT_NAME`. You can get a list of your certificate names with `certbot certificates`.
+
+Be mindful that running `certbot certonly` generally will not retain a key's settings (e.g. `reuse_key`), so if you use `certbot certonly`, be sure to enumerate settings you want to retain as CLI options.
