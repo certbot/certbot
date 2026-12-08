@@ -1,4 +1,5 @@
 """Module executing integration tests against certbot core."""
+# pylint: disable=too-many-lines
 import os
 from os.path import exists
 from os.path import join
@@ -482,7 +483,7 @@ def test_new_key(context: IntegrationTestsContext) -> None:
     certname = context.get_domain('newkey')
 
     context.certbot(['--domains', certname, '--reuse-key',
-                     '--key-type', 'ecdsa', '--elliptic-curve', 'secp384r1'])
+                     '--key-type', 'ecdsa', '--elliptic-curve', 'secp521r1'])
     privkey1, _ = private_key(1)
 
     # renew: --new-key should replace the key, but keep reuse_key and the key type + params
@@ -490,14 +491,14 @@ def test_new_key(context: IntegrationTestsContext) -> None:
     privkey2, privkey2_path = private_key(2)
     assert privkey1 != privkey2
     assert_saved_lineage_option(context.config_dir, certname, 'reuse_key', 'True')
-    assert_elliptic_key(privkey2_path, SECP384R1)
+    assert_elliptic_key(privkey2_path, SECP521R1)
 
-    # certonly: it should replace the key but the elliptic curve will change
+    # certonly: it should replace the key but the elliptic curve will change to the default
     context.certbot(['certonly', '-d', certname, '--reuse-key', '--new-key'])
     privkey3, privkey3_path = private_key(3)
     assert privkey2 != privkey3
     assert_saved_lineage_option(context.config_dir, certname, 'reuse_key', 'True')
-    assert_elliptic_key(privkey3_path, SECP256R1)
+    assert_elliptic_key(privkey3_path, SECP384R1)
 
     # certonly: it should be possible to change the key type and keep reuse_key
     context.certbot(['certonly', '-d', certname, '--reuse-key', '--new-key', '--key-type', 'rsa',
@@ -554,7 +555,7 @@ def test_default_key_type(context: IntegrationTestsContext) -> None:
         '--cert-name', certname, '-d', certname
     ])
     filename = join(context.config_dir, 'archive/{0}/privkey1.pem').format(certname)
-    assert_elliptic_key(filename, SECP256R1)
+    assert_elliptic_key(filename, SECP384R1)
 
 
 def test_default_rsa_size(context: IntegrationTestsContext) -> None:
@@ -617,8 +618,8 @@ def test_renew_with_ec_keys(context: IntegrationTestsContext) -> None:
     context.certbot(['certonly', '--force-renewal', '-d', certname])
     assert_cert_count_for_lineage(context.config_dir, certname, 3)
     key3 = join(context.config_dir, 'archive', certname, 'privkey3.pem')
-    assert 200 < os.stat(key3).st_size < 250  # ec keys of 256 bits are ~225 bytes
-    assert_elliptic_key(key3, SECP256R1)
+    assert 280 < os.stat(key3).st_size < 320  # ec keys of 384 bits are ~310 bytes
+    assert_elliptic_key(key3, SECP384R1)
 
     # When running non-interactively, specifying a different --key-type requires user confirmation
     # with both --key-type and --cert-name.
@@ -638,8 +639,8 @@ def test_renew_with_ec_keys(context: IntegrationTestsContext) -> None:
     context.certbot(['renew', '--force-renewal', '--key-type', 'ecdsa'])
     assert_cert_count_for_lineage(context.config_dir, certname, 5)
     key5 = join(context.config_dir, 'archive', certname, 'privkey5.pem')
-    assert 200 < os.stat(key5).st_size < 250  # ec keys of 256 bits are ~225 bytes
-    assert_elliptic_key(key5, SECP256R1)
+    assert 280 < os.stat(key5).st_size < 320  # ec keys of 384 bits are ~310 bytes
+    assert_elliptic_key(key5, SECP384R1)
 
 
 def test_ocsp_must_staple(context: IntegrationTestsContext) -> None:
