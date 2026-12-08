@@ -1,5 +1,6 @@
 """Module executing integration tests against certbot core."""
 # pylint: disable=too-many-lines
+from dataclasses import dataclass
 import json
 import os
 from os.path import exists
@@ -9,6 +10,7 @@ import shutil
 import subprocess
 import sys
 from typing import Generator
+from typing import Literal
 
 from cryptography.hazmat.primitives.asymmetric.ec import EllipticCurve
 from cryptography.hazmat.primitives.asymmetric.ec import SECP256R1
@@ -691,6 +693,103 @@ def test_reuse_key_allow_subset_of_names(context: IntegrationTestsContext) -> No
     with open(join(context.config_dir, 'archive/{0}/privkey2.pem').format(certname), 'r') as file:
         privkey2 = file.read()
     assert privkey1 == privkey2
+
+
+@dataclass(frozen=True, kw_only=True)
+class KeyReuseCase:
+    """Initial lineage settings, second invocation, and expected key outcome."""
+    initial_curve: type[EllipticCurve]
+    curve_in_renewal_conf: bool
+    reuse_key_in_renewal_conf: bool
+    subcommand: Literal['renew', 'certonly']
+    reuse_key_on_cli: bool
+    new_key_on_cli: bool
+    expected_outcome: Literal['reused', 'rotated_same_curve', 'rotated_to_p384', 'curve_conflict']
+
+    def cli_key_flags(self) -> list[str]:
+        """Key flags passed to the second Certbot invocation."""
+        flags = []
+        if self.reuse_key_on_cli:
+            flags.append('--reuse-key')
+        if self.new_key_on_cli:
+            flags.append('--new-key')
+        return flags
+
+
+def _key_reuse_case_id(case: KeyReuseCase) -> str:
+    """Describe the starting lineage, the command being tested, and the expected result."""
+    curve = 'saved' if case.curve_in_renewal_conf else 'unset'
+    reuse_key = 'saved' if case.reuse_key_in_renewal_conf else 'unset'
+    command = ' '.join([case.subcommand, *case.cli_key_flags()])
+    return (f'{case.initial_curve().name} (curve {curve}, reuse_key {reuse_key})'
+            f' | {command} -> {case.expected_outcome}')
+
+
+@pytest.mark.parametrize('case', [
+    KeyReuseCase(
+        initial_curve=SECP256R1, curve_in_renewal_conf=False, reuse_key_in_renewal_conf=False,
+        subcommand='renew', reuse_key_on_cli=False, new_key_on_cli=False,
+        expected_outcome='rotated_to_p384',
+    ),
+    KeyReuseCase(
+        initial_curve=SECP256R1, curve_in_renewal_conf=False, reuse_key_in_renewal_conf=True,
+        subcommand='renew', reuse_key_on_cli=False, new_key_on_cli=False,
+        expected_outcome='reused',
+    ),
+    KeyReuseCase(
+        initial_curve=SECP521R1, curve_in_renewal_conf=True, reuse_key_in_renewal_conf=True,
+        subcommand='renew', reuse_key_on_cli=False, new_key_on_cli=True,
+        expected_outcome='rotated_same_curve',
+    ),
+    KeyReuseCase(
+        initial_curve=SECP256R1, curve_in_renewal_conf=False, reuse_key_in_renewal_conf=False,
+        subcommand='certonly', reuse_key_on_cli=True, new_key_on_cli=False,
+        expected_outcome='reused',
+    ),
+    KeyReuseCase(
+        initial_curve=SECP256R1, curve_in_renewal_conf=False, reuse_key_in_renewal_conf=False,
+        subcommand='certonly', reuse_key_on_cli=True, new_key_on_cli=True,
+        expected_outcome='rotated_to_p384',
+    ),
+], ids=_key_reuse_case_id)
+def test_ecdsa_key_reuse(context: IntegrationTestsContext, case: KeyReuseCase) -> None:
+    """Exercise key reuse and curve selection when renewing or replacing an ECDSA certificate."""
+    certname = context.get_domain('keyreuse')
+    issue_args = ['certonly', '-d', certname, '--key-type', 'ecdsa',
+                  '--elliptic-curve', case.initial_curve().name]
+    if case.reuse_key_in_renewal_conf:
+        issue_args.append('--reuse-key')
+    context.certbot(issue_args)
+    if not case.curve_in_renewal_conf:
+        misc.rm_saved_lineage_option(context.config_dir, certname, 'elliptic_curve')
+
+    args = [case.subcommand, '--cert-name', certname, *case.cli_key_flags()]
+
+    if case.expected_outcome == 'curve_conflict':
+        with pytest.raises(subprocess.CalledProcessError) as error:
+            context.certbot(args)
+        assert 'Unable to change the --elliptic-curve' in error.value.stderr
+        return
+
+    context.certbot(args)
+    archive_dir = join(context.config_dir, 'archive', certname)
+    second_key_path = join(archive_dir, 'privkey2.pem')
+    with open(join(archive_dir, 'privkey1.pem'), 'rb') as key_file:
+        first_key = key_file.read()
+    with open(second_key_path, 'rb') as key_file:
+        second_key = key_file.read()
+
+    if case.expected_outcome == 'reused':
+        assert first_key == second_key
+        return
+
+    assert first_key != second_key
+    if case.expected_outcome == 'rotated_to_p384':
+        assert case.initial_curve is not SECP384R1
+        assert_elliptic_key(second_key_path, SECP384R1)
+    else:
+        assert case.expected_outcome == 'rotated_same_curve'
+        assert_elliptic_key(second_key_path, case.initial_curve)
 
 
 def test_ec_256_to_384_switch(context: IntegrationTestsContext) -> None:
