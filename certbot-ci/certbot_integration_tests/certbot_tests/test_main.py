@@ -1,5 +1,6 @@
 """Module executing integration tests against certbot core."""
 # pylint: disable=too-many-lines
+from dataclasses import dataclass
 import os
 from os.path import exists
 from os.path import join
@@ -11,6 +12,7 @@ from typing import Iterable
 from typing import Generator
 from typing import Tuple
 from typing import Type
+from typing import Literal
 
 from cryptography.hazmat.primitives.asymmetric.ec import EllipticCurve
 from cryptography.hazmat.primitives.asymmetric.ec import SECP256R1
@@ -471,6 +473,360 @@ def test_reuse_key(context: IntegrationTestsContext) -> None:
         cert3 = file.read()
 
     assert len({cert1, cert2, cert3}) == 3
+
+
+@dataclass(frozen=True, kw_only=True)
+class KeyReuseCase:
+    """Initial lineage settings, second invocation, and expected key and renewal settings."""
+    initial_curve: type[EllipticCurve]
+    curve_in_renewal_conf: bool
+    reuse_key_in_renewal_conf: bool
+    subcommand: Literal['renew', 'certonly']
+    reuse_key_on_cli: bool
+    expected_outcome: Literal['reused', 'rotated', 'migrated', 'curve_conflict']
+    expected_curve_in_renewal_conf: str | None
+
+
+def _key_reuse_case_id(case: KeyReuseCase) -> str:
+    """Describe the starting lineage, the command being tested, and the expected result."""
+    curve = 'saved' if case.curve_in_renewal_conf else 'unset'
+    reuse_key = 'saved' if case.reuse_key_in_renewal_conf else 'unset'
+    command = f'{case.subcommand} --reuse-key' if case.reuse_key_on_cli else case.subcommand
+    return (f'{case.initial_curve().name} (curve {curve}, reuse_key {reuse_key})'
+            f' | {command} -> {case.expected_outcome}'
+            f' (renewal conf curve={case.expected_curve_in_renewal_conf!r})')
+
+
+@pytest.mark.parametrize('case', [
+    # START OF NON-REUSE_KEY TEST CASES. THESE SHOULD ALL DEFINITELY PASS BEFORE WE SHIP.
+    #
+    # For both "certbot renew" and "certbot certonly", there are tests for the
+    # curve both missing and being present in the renewal conf file except for
+    # P-521 which should always have its curve set in the renewal conf file.
+    #
+    # First are the "certbot renew" test cases.  The expected outcome in all
+    # cases should be "rotated" (meaning no key type change) except for P-256
+    # with no explicit setting which should migrate to P-384. If
+    # "elliptic_curve" was set in the initial renewal conf file, it should be
+    # preserved on renewal, but if it wasn't there, it should not be added.
+    KeyReuseCase(
+        initial_curve=SECP256R1, curve_in_renewal_conf=False, reuse_key_in_renewal_conf=False,
+        subcommand='renew', reuse_key_on_cli=False,
+        expected_outcome='migrated', expected_curve_in_renewal_conf=None,
+    ),
+    KeyReuseCase(
+        initial_curve=SECP256R1, curve_in_renewal_conf=True, reuse_key_in_renewal_conf=False,
+        subcommand='renew', reuse_key_on_cli=False,
+        expected_outcome='rotated', expected_curve_in_renewal_conf='secp256r1',
+    ),
+    KeyReuseCase(
+        initial_curve=SECP384R1, curve_in_renewal_conf=False, reuse_key_in_renewal_conf=False,
+        subcommand='renew', reuse_key_on_cli=False,
+        expected_outcome='rotated', expected_curve_in_renewal_conf=None,
+    ),
+    KeyReuseCase(
+        initial_curve=SECP384R1, curve_in_renewal_conf=True, reuse_key_in_renewal_conf=False,
+        subcommand='renew', reuse_key_on_cli=False,
+        expected_outcome='rotated', expected_curve_in_renewal_conf='secp384r1',
+    ),
+    KeyReuseCase(
+        initial_curve=SECP521R1, curve_in_renewal_conf=True, reuse_key_in_renewal_conf=False,
+        subcommand='renew', reuse_key_on_cli=False,
+        expected_outcome='rotated', expected_curve_in_renewal_conf='secp521r1',
+    ),
+
+    # Here are the "certbot certonly" non-reuse_key test cases. Certbot should
+    # not care about the existing key type or value in the renewal conf file.
+    # Everything should be P-384 without an explicit curve. For the wording of
+    # this test harness, this means "migrated" for every curve besides existing
+    # P-384 lineages which should be "rotated".
+    KeyReuseCase(
+        initial_curve=SECP256R1, curve_in_renewal_conf=False, reuse_key_in_renewal_conf=False,
+        subcommand='certonly', reuse_key_on_cli=False,
+        expected_outcome='migrated', expected_curve_in_renewal_conf=None,
+    ),
+    KeyReuseCase(
+        initial_curve=SECP256R1, curve_in_renewal_conf=True, reuse_key_in_renewal_conf=False,
+        subcommand='certonly', reuse_key_on_cli=False,
+        expected_outcome='migrated', expected_curve_in_renewal_conf=None,
+    ),
+    KeyReuseCase(
+        initial_curve=SECP384R1, curve_in_renewal_conf=False, reuse_key_in_renewal_conf=False,
+        subcommand='certonly', reuse_key_on_cli=False,
+        expected_outcome='rotated', expected_curve_in_renewal_conf=None,
+    ),
+    KeyReuseCase(
+        initial_curve=SECP384R1, curve_in_renewal_conf=True, reuse_key_in_renewal_conf=False,
+        subcommand='certonly', reuse_key_on_cli=False,
+        expected_outcome='rotated', expected_curve_in_renewal_conf=None,
+    ),
+    KeyReuseCase(
+        initial_curve=SECP521R1, curve_in_renewal_conf=True, reuse_key_in_renewal_conf=False,
+        subcommand='certonly', reuse_key_on_cli=False,
+        expected_outcome='migrated', expected_curve_in_renewal_conf=None,
+    ),
+
+    # END OF NON-REUSE_KEY TEST CASES
+
+    # START OF "certbot renew", EXPLICIT CURVE, AND REUSE_KEY TESTS. THESE SHOULD
+    # ALL ALSO PROBABLY PASS BEFORE WE SHIP.
+    #
+    # With an explicit curve and an unambigous reuse_key value, "certbot renew"
+    # should reuse the key. These tests cover all cases of reuse_key in the
+    # renewal conf file, the command line, or both.
+    #
+    # P-256 tests
+    KeyReuseCase(
+        initial_curve=SECP256R1, curve_in_renewal_conf=True, reuse_key_in_renewal_conf=True,
+        subcommand='renew', reuse_key_on_cli=False,
+        expected_outcome='reused', expected_curve_in_renewal_conf='secp256r1',
+    ),
+    KeyReuseCase(
+        initial_curve=SECP256R1, curve_in_renewal_conf=True, reuse_key_in_renewal_conf=False,
+        subcommand='renew', reuse_key_on_cli=True,
+        expected_outcome='reused', expected_curve_in_renewal_conf='secp256r1',
+    ),
+    KeyReuseCase(
+        initial_curve=SECP256R1, curve_in_renewal_conf=True, reuse_key_in_renewal_conf=True,
+        subcommand='renew', reuse_key_on_cli=True,
+        expected_outcome='reused', expected_curve_in_renewal_conf='secp256r1',
+    ),
+
+    # P-384 tests
+    KeyReuseCase(
+        initial_curve=SECP384R1, curve_in_renewal_conf=True, reuse_key_in_renewal_conf=True,
+        subcommand='renew', reuse_key_on_cli=False,
+        expected_outcome='reused', expected_curve_in_renewal_conf='secp384r1',
+    ),
+    KeyReuseCase(
+        initial_curve=SECP384R1, curve_in_renewal_conf=True, reuse_key_in_renewal_conf=False,
+        subcommand='renew', reuse_key_on_cli=True,
+        expected_outcome='reused', expected_curve_in_renewal_conf='secp384r1',
+    ),
+    KeyReuseCase(
+        initial_curve=SECP384R1, curve_in_renewal_conf=True, reuse_key_in_renewal_conf=True,
+        subcommand='renew', reuse_key_on_cli=True,
+        expected_outcome='reused', expected_curve_in_renewal_conf='secp384r1',
+    ),
+
+    # P-521 tests
+    KeyReuseCase(
+        initial_curve=SECP521R1, curve_in_renewal_conf=True, reuse_key_in_renewal_conf=True,
+        subcommand='renew', reuse_key_on_cli=False,
+        expected_outcome='reused', expected_curve_in_renewal_conf='secp521r1',
+    ),
+    KeyReuseCase(
+        initial_curve=SECP521R1, curve_in_renewal_conf=True, reuse_key_in_renewal_conf=False,
+        subcommand='renew', reuse_key_on_cli=True,
+        expected_outcome='reused', expected_curve_in_renewal_conf='secp521r1',
+    ),
+    KeyReuseCase(
+        initial_curve=SECP521R1, curve_in_renewal_conf=True, reuse_key_in_renewal_conf=True,
+        subcommand='renew', reuse_key_on_cli=True,
+        expected_outcome='reused', expected_curve_in_renewal_conf='secp521r1',
+    ),
+    # END OF "certbot renew", EXPLICIT CURVE, AND REUSE_KEY TESTS
+
+    # START OF "certbot renew", NO EXPLICIT CURVE, AND REUSE_KEY TESTS
+    #
+    # When reuse is requested and elliptic_curve is absent, renew should keep the
+    # original key and write its curve to the renewal file due to the code at
+    # https://github.com/certbot/certbot/blob/e615fe96b7e0e805fdb4ca352d2e8d9fcc1ee817/certbot/src/certbot/_internal/renewal.py#L555-L562.
+    # P-521 is omitted from these tests because it should always have an explicit curve saved.
+
+    # P-256 tests
+    KeyReuseCase(
+        initial_curve=SECP256R1, curve_in_renewal_conf=False, reuse_key_in_renewal_conf=True,
+        subcommand='renew', reuse_key_on_cli=False,
+        expected_outcome='reused', expected_curve_in_renewal_conf='secp256r1',
+    ),
+    KeyReuseCase(
+        initial_curve=SECP256R1, curve_in_renewal_conf=False, reuse_key_in_renewal_conf=False,
+        subcommand='renew', reuse_key_on_cli=True,
+        expected_outcome='reused', expected_curve_in_renewal_conf='secp256r1',
+    ),
+    KeyReuseCase(
+        initial_curve=SECP256R1, curve_in_renewal_conf=False, reuse_key_in_renewal_conf=True,
+        subcommand='renew', reuse_key_on_cli=True,
+        expected_outcome='reused', expected_curve_in_renewal_conf='secp256r1',
+    ),
+
+    # P-384 tests
+    KeyReuseCase(
+        initial_curve=SECP384R1, curve_in_renewal_conf=False, reuse_key_in_renewal_conf=True,
+        subcommand='renew', reuse_key_on_cli=False,
+        expected_outcome='reused', expected_curve_in_renewal_conf='secp384r1',
+    ),
+    KeyReuseCase(
+        initial_curve=SECP384R1, curve_in_renewal_conf=False, reuse_key_in_renewal_conf=False,
+        subcommand='renew', reuse_key_on_cli=True,
+        expected_outcome='reused', expected_curve_in_renewal_conf='secp384r1',
+    ),
+    KeyReuseCase(
+        initial_curve=SECP384R1, curve_in_renewal_conf=False, reuse_key_in_renewal_conf=True,
+        subcommand='renew', reuse_key_on_cli=True,
+        expected_outcome='reused', expected_curve_in_renewal_conf='secp384r1',
+    ),
+    # END OF "certbot renew", NO EXPLICIT CURVE, AND REUSE_KEY TESTS
+
+    # START OF "certbot certonly --reuse-key" TESTS
+    #
+    # For P-256 and P-384, requesting reuse on the CLI should preserve the key
+    # and save its curve for every combination of elliptic_curve and reuse_key
+    # in the renewal file. The curve is saved in the renewal conf file due to
+    # the same
+    # https://github.com/certbot/certbot/blob/e615fe96b7e0e805fdb4ca352d2e8d9fcc1ee817/certbot/src/certbot/_internal/renewal.py#L555-L562
+    # code linked above.
+    #
+    # For P-521 (which no one probably has...), the outcome is to error out about
+    # a curve conflict. Only the "curve_in_renewal_conf=True" cases are tested as P-521
+    # has never been Certbot's default curve.
+    #
+    # P-256 tests
+    KeyReuseCase(
+        initial_curve=SECP256R1, curve_in_renewal_conf=False, reuse_key_in_renewal_conf=False,
+        subcommand='certonly', reuse_key_on_cli=True,
+        expected_outcome='reused', expected_curve_in_renewal_conf='secp256r1',
+    ),
+    KeyReuseCase(
+        initial_curve=SECP256R1, curve_in_renewal_conf=False, reuse_key_in_renewal_conf=True,
+        subcommand='certonly', reuse_key_on_cli=True,
+        expected_outcome='reused', expected_curve_in_renewal_conf='secp256r1',
+    ),
+    KeyReuseCase(
+        initial_curve=SECP256R1, curve_in_renewal_conf=True, reuse_key_in_renewal_conf=False,
+        subcommand='certonly', reuse_key_on_cli=True,
+        expected_outcome='reused', expected_curve_in_renewal_conf='secp256r1',
+    ),
+    KeyReuseCase(
+        initial_curve=SECP256R1, curve_in_renewal_conf=True, reuse_key_in_renewal_conf=True,
+        subcommand='certonly', reuse_key_on_cli=True,
+        expected_outcome='reused', expected_curve_in_renewal_conf='secp256r1',
+    ),
+
+    # P-384 tests
+    KeyReuseCase(
+        initial_curve=SECP384R1, curve_in_renewal_conf=False, reuse_key_in_renewal_conf=False,
+        subcommand='certonly', reuse_key_on_cli=True,
+        expected_outcome='reused', expected_curve_in_renewal_conf='secp384r1',
+    ),
+    KeyReuseCase(
+        initial_curve=SECP384R1, curve_in_renewal_conf=False, reuse_key_in_renewal_conf=True,
+        subcommand='certonly', reuse_key_on_cli=True,
+        expected_outcome='reused', expected_curve_in_renewal_conf='secp384r1',
+    ),
+    KeyReuseCase(
+        initial_curve=SECP384R1, curve_in_renewal_conf=True, reuse_key_in_renewal_conf=False,
+        subcommand='certonly', reuse_key_on_cli=True,
+        expected_outcome='reused', expected_curve_in_renewal_conf='secp384r1',
+    ),
+    KeyReuseCase(
+        initial_curve=SECP384R1, curve_in_renewal_conf=True, reuse_key_in_renewal_conf=True,
+        subcommand='certonly', reuse_key_on_cli=True,
+        expected_outcome='reused', expected_curve_in_renewal_conf='secp384r1',
+    ),
+
+    # P-521 tests
+    # P-521 starts with an explicit curve. The P-384 default conflicts with reusing
+    # the P-521 key for either value of reuse_key_in_renewal_conf.
+    KeyReuseCase(
+        initial_curve=SECP521R1, curve_in_renewal_conf=True, reuse_key_in_renewal_conf=False,
+        subcommand='certonly', reuse_key_on_cli=True,
+        expected_outcome='curve_conflict', expected_curve_in_renewal_conf=None,
+    ),
+    KeyReuseCase(
+        initial_curve=SECP521R1, curve_in_renewal_conf=True, reuse_key_in_renewal_conf=True,
+        subcommand='certonly', reuse_key_on_cli=True,
+        expected_outcome='curve_conflict', expected_curve_in_renewal_conf=None,
+    ),
+    # END OF "certbot certonly --reuse-key" TESTS
+
+    # START OF "certbot certonly" TESTS WITH REUSE_KEY SAVED ONLY IN THE RENEWAL FILE
+    #
+    # For P-256 and P-384, we expect Certbot to issue a new P-384 key which
+    # translates into "migrated" for P-256 and "rotated" for P-384. For P-521,
+    # we expect Certbot to error.
+    #
+    # P-256 tests
+    KeyReuseCase(
+        initial_curve=SECP256R1, curve_in_renewal_conf=False, reuse_key_in_renewal_conf=True,
+        subcommand='certonly', reuse_key_on_cli=False,
+        expected_outcome='migrated', expected_curve_in_renewal_conf=None,
+    ),
+    KeyReuseCase(
+        initial_curve=SECP256R1, curve_in_renewal_conf=True, reuse_key_in_renewal_conf=True,
+        subcommand='certonly', reuse_key_on_cli=False,
+        expected_outcome='migrated', expected_curve_in_renewal_conf=None,
+    ),
+
+    # P-384 tests
+    KeyReuseCase(
+        initial_curve=SECP384R1, curve_in_renewal_conf=False, reuse_key_in_renewal_conf=True,
+        subcommand='certonly', reuse_key_on_cli=False,
+        expected_outcome='rotated', expected_curve_in_renewal_conf=None,
+    ),
+    KeyReuseCase(
+        initial_curve=SECP384R1, curve_in_renewal_conf=True, reuse_key_in_renewal_conf=True,
+        subcommand='certonly', reuse_key_on_cli=False,
+        expected_outcome='rotated', expected_curve_in_renewal_conf=None,
+    ),
+
+    # P-521 test
+    KeyReuseCase(
+        initial_curve=SECP521R1, curve_in_renewal_conf=True, reuse_key_in_renewal_conf=True,
+        subcommand='certonly', reuse_key_on_cli=False,
+        expected_outcome='curve_conflict', expected_curve_in_renewal_conf=None,
+    ),
+    # END OF "certbot certonly" TESTS WITH REUSE_KEY SAVED ONLY IN THE RENEWAL FILE
+], ids=_key_reuse_case_id)
+def test_ecdsa_key_reuse(context: IntegrationTestsContext, case: KeyReuseCase) -> None:
+    """Exercise key reuse and curve selection when renewing or replacing an ECDSA certificate."""
+    certname = context.get_domain('keyreuse')
+    issue_args = ['certonly', '-d', certname, '--key-type', 'ecdsa',
+                  '--elliptic-curve', case.initial_curve().name]
+    if case.reuse_key_in_renewal_conf:
+        issue_args.append('--reuse-key')
+    context.certbot(issue_args)
+    if not case.curve_in_renewal_conf:
+        misc.rm_saved_lineage_option(context.config_dir, certname, 'elliptic_curve')
+
+    args = [case.subcommand, '--cert-name', certname]
+    if case.reuse_key_on_cli:
+        args.append('--reuse-key')
+    if case.expected_outcome == 'curve_conflict':
+        with pytest.raises(subprocess.CalledProcessError) as error:
+            context.certbot(args)
+        assert 'Unable to change the --elliptic-curve' in error.value.stderr
+        return
+
+    context.certbot(args)
+    saved_curve = None
+    with open(join(context.config_dir, 'renewal', f'{certname}.conf')) as renewal_conf:
+        for line in renewal_conf:
+            option, _, value = line.partition('=')
+            if option.strip() == 'elliptic_curve':
+                saved_curve = value.strip()
+                break
+    assert saved_curve == case.expected_curve_in_renewal_conf
+
+    archive_dir = join(context.config_dir, 'archive', certname)
+    second_key_path = join(archive_dir, 'privkey2.pem')
+    with open(join(archive_dir, 'privkey1.pem'), 'rb') as key_file:
+        first_key = key_file.read()
+    with open(second_key_path, 'rb') as key_file:
+        second_key = key_file.read()
+
+    if case.expected_outcome == 'reused':
+        assert first_key == second_key
+        return
+
+    assert first_key != second_key
+    if case.expected_outcome == 'migrated':
+        assert case.initial_curve is not SECP384R1
+        assert_elliptic_key(second_key_path, SECP384R1)
+    else:
+        assert case.expected_outcome == 'rotated'
+        assert_elliptic_key(second_key_path, case.initial_curve)
 
 
 def test_new_key(context: IntegrationTestsContext) -> None:
