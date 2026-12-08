@@ -517,13 +517,11 @@ certificates will continue to renew using RSA.
    set, ``certbot renew`` will reuse that insecure key. To migrate your certificate
    to a more secure P-384 key while retaining your key's ``reuse_key`` setting, you
    have two options:
-       1. If ALL of your certificates use ``--reuse-key``, you can migrate them
-           all at once by manually running ``certbot renew --force-renew --reuse-key
-           --new-key --elliptic-curve secp384r1``
-       2. If only some of your certificates use ``--reuse-key``, you'll need to
-           run the invocation above for each certificate along with ``--cert-name
-           YOUR_CERT_NAME``. You can get a list of your certificate names with
-           ``certbot certificates``.
+
+   1. If ALL of your certificates use ``--reuse-key``, you can migrate them all at once by manually running ``certbot renew --force-renew --reuse-key --new-key --elliptic-curve secp384r1``
+
+   2. If only some of your certificates use ``--reuse-key``, you'll need to run the invocation above for each certificate along with ``--cert-name YOUR_CERT_NAME``. You can get a list of your certificate names with ``certbot certificates``.
+
    Be mindful that running ``certbot certonly`` generally will not retain a key's settings (e.g. ``reuse_key``), so if you use ``certbot certonly``, be sure to enumerate settings you want to retain as CLI options.
 
 The type of key used by Certbot can be controlled through the ``--key-type`` option.
