@@ -1226,13 +1226,7 @@ def test_ancient_rsa_key_type_preserved(context: IntegrationTestsContext) -> Non
     assert_saved_lineage_option(context.config_dir, certname, 'key_type', 'rsa')
 
     # Remove `key_type = rsa` from the renewal config to emulate a <v1.25.0 Certbot certificate.
-    conf_path = join(context.config_dir, 'renewal', f'{certname}.conf')
-    conf_contents: str = ''
-    with open(conf_path) as f:
-        conf_contents = f.read()
-    conf_contents = conf_contents.replace('key_type = rsa', '')
-    with open(conf_path, 'w') as f:
-        f.write(conf_contents)
+    misc.rm_saved_lineage_option(context.config_dir, certname, 'rsa_type')
 
     context.certbot(['renew', '--cert-name', certname, '--force-renewal'])
 
