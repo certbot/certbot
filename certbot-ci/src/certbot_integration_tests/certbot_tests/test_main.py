@@ -697,59 +697,51 @@ def test_reuse_key_allow_subset_of_names(context: IntegrationTestsContext) -> No
 
 @dataclass(frozen=True, kw_only=True)
 class KeyReuseCase:
-    """Initial lineage settings, second invocation, and expected key outcome."""
+    """Initial lineage settings, second invocation, and expected key and renewal settings."""
     initial_curve: type[EllipticCurve]
     curve_in_renewal_conf: bool
     reuse_key_in_renewal_conf: bool
     subcommand: Literal['renew', 'certonly']
     reuse_key_on_cli: bool
-    new_key_on_cli: bool
-    expected_outcome: Literal['reused', 'rotated_same_curve', 'rotated_to_p384', 'curve_conflict']
-
-    def cli_key_flags(self) -> list[str]:
-        """Key flags passed to the second Certbot invocation."""
-        flags = []
-        if self.reuse_key_on_cli:
-            flags.append('--reuse-key')
-        if self.new_key_on_cli:
-            flags.append('--new-key')
-        return flags
+    expected_outcome: Literal['reused', 'rotated', 'migrated', 'curve_conflict']
+    expected_curve_in_renewal_conf: str | None
 
 
 def _key_reuse_case_id(case: KeyReuseCase) -> str:
     """Describe the starting lineage, the command being tested, and the expected result."""
     curve = 'saved' if case.curve_in_renewal_conf else 'unset'
     reuse_key = 'saved' if case.reuse_key_in_renewal_conf else 'unset'
-    command = ' '.join([case.subcommand, *case.cli_key_flags()])
+    command = f'{case.subcommand} --reuse-key' if case.reuse_key_on_cli else case.subcommand
     return (f'{case.initial_curve().name} (curve {curve}, reuse_key {reuse_key})'
-            f' | {command} -> {case.expected_outcome}')
+            f' | {command} -> {case.expected_outcome}'
+            f' (renewal conf curve={case.expected_curve_in_renewal_conf!r})')
 
 
 @pytest.mark.parametrize('case', [
     KeyReuseCase(
         initial_curve=SECP256R1, curve_in_renewal_conf=False, reuse_key_in_renewal_conf=False,
-        subcommand='renew', reuse_key_on_cli=False, new_key_on_cli=False,
-        expected_outcome='rotated_to_p384',
+        subcommand='renew', reuse_key_on_cli=False,
+        expected_outcome='migrated', expected_curve_in_renewal_conf=None,
     ),
     KeyReuseCase(
         initial_curve=SECP256R1, curve_in_renewal_conf=False, reuse_key_in_renewal_conf=True,
-        subcommand='renew', reuse_key_on_cli=False, new_key_on_cli=False,
-        expected_outcome='reused',
+        subcommand='renew', reuse_key_on_cli=False,
+        expected_outcome='reused', expected_curve_in_renewal_conf='secp256r1',
     ),
     KeyReuseCase(
-        initial_curve=SECP521R1, curve_in_renewal_conf=True, reuse_key_in_renewal_conf=True,
-        subcommand='renew', reuse_key_on_cli=False, new_key_on_cli=True,
-        expected_outcome='rotated_same_curve',
-    ),
-    KeyReuseCase(
-        initial_curve=SECP256R1, curve_in_renewal_conf=False, reuse_key_in_renewal_conf=False,
-        subcommand='certonly', reuse_key_on_cli=True, new_key_on_cli=False,
-        expected_outcome='reused',
+        initial_curve=SECP521R1, curve_in_renewal_conf=True, reuse_key_in_renewal_conf=False,
+        subcommand='renew', reuse_key_on_cli=False,
+        expected_outcome='rotated', expected_curve_in_renewal_conf='secp521r1',
     ),
     KeyReuseCase(
         initial_curve=SECP256R1, curve_in_renewal_conf=False, reuse_key_in_renewal_conf=False,
-        subcommand='certonly', reuse_key_on_cli=True, new_key_on_cli=True,
-        expected_outcome='rotated_to_p384',
+        subcommand='certonly', reuse_key_on_cli=True,
+        expected_outcome='reused', expected_curve_in_renewal_conf='secp256r1',
+    ),
+    KeyReuseCase(
+        initial_curve=SECP256R1, curve_in_renewal_conf=True, reuse_key_in_renewal_conf=False,
+        subcommand='certonly', reuse_key_on_cli=False,
+        expected_outcome='migrated', expected_curve_in_renewal_conf=None,
     ),
 ], ids=_key_reuse_case_id)
 def test_ecdsa_key_reuse(context: IntegrationTestsContext, case: KeyReuseCase) -> None:
@@ -763,8 +755,9 @@ def test_ecdsa_key_reuse(context: IntegrationTestsContext, case: KeyReuseCase) -
     if not case.curve_in_renewal_conf:
         misc.rm_saved_lineage_option(context.config_dir, certname, 'elliptic_curve')
 
-    args = [case.subcommand, '--cert-name', certname, *case.cli_key_flags()]
-
+    args = [case.subcommand, '--cert-name', certname]
+    if case.reuse_key_on_cli:
+        args.append('--reuse-key')
     if case.expected_outcome == 'curve_conflict':
         with pytest.raises(subprocess.CalledProcessError) as error:
             context.certbot(args)
@@ -772,6 +765,15 @@ def test_ecdsa_key_reuse(context: IntegrationTestsContext, case: KeyReuseCase) -
         return
 
     context.certbot(args)
+    saved_curve = None
+    with open(join(context.config_dir, 'renewal', f'{certname}.conf')) as renewal_conf:
+        for line in renewal_conf:
+            option, _, value = line.partition('=')
+            if option.strip() == 'elliptic_curve':
+                saved_curve = value.strip()
+                break
+    assert saved_curve == case.expected_curve_in_renewal_conf
+
     archive_dir = join(context.config_dir, 'archive', certname)
     second_key_path = join(archive_dir, 'privkey2.pem')
     with open(join(archive_dir, 'privkey1.pem'), 'rb') as key_file:
@@ -784,11 +786,11 @@ def test_ecdsa_key_reuse(context: IntegrationTestsContext, case: KeyReuseCase) -
         return
 
     assert first_key != second_key
-    if case.expected_outcome == 'rotated_to_p384':
+    if case.expected_outcome == 'migrated':
         assert case.initial_curve is not SECP384R1
         assert_elliptic_key(second_key_path, SECP384R1)
     else:
-        assert case.expected_outcome == 'rotated_same_curve'
+        assert case.expected_outcome == 'rotated'
         assert_elliptic_key(second_key_path, case.initial_curve)
 
 
