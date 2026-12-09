@@ -47,7 +47,7 @@ ARI_RETRY_AFTER_CONFIG_ITEM = "ari_retry_after"
 # during the renewal process. We have to record their types here because
 # the renewal configuration process loses this information.
 # Note: When changing these, make sure to also change the `helpful.add`s
-# in _internal/cli/__init__.py (TODO: Add a test to ensure they're in sync)
+# in _internal/cli/__init__.py
 STR_CONFIG_ITEMS = ["config_dir", "logs_dir", "work_dir", "user_agent",
                     "server", "account", "authenticator", "installer",
                     "deploy_hook", "pre_hook", "post_hook", "http01_address",
