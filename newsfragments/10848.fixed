@@ -1,1 +1,1 @@
-Restored missing flags in --help for some subcommands.
+Listed several flags under additional subcommands in `--help` output, mostly under `reconfigure`.
