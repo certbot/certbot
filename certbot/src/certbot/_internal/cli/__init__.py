@@ -407,7 +407,7 @@ def prepare_and_parse_args(plugins: plugins_disco.PluginsRegistry, args: list[st
         default=flag_default("issuance_timeout"),
         help=config_help("issuance_timeout"))
     helpful.add(
-        ["certonly", "renew", "reconfigure"], "--pre-hook",
+        ["renew", "certonly", "reconfigure"], "--pre-hook",
         help="Command to be run in a shell before obtaining any certificates."
         " Unless --disable-hook-validation is used, the command’s first word"
         " must be the absolute pathname of an executable or one found via the"
@@ -418,7 +418,7 @@ def prepare_and_parse_args(plugins: plugins_disco.PluginsRegistry, args: list[st
         " obtained/renewed. When renewing several certificates that have"
         " identical pre-hooks, only the first will be executed.")
     helpful.add(
-        ["certonly", "renew", "reconfigure"], "--post-hook",
+        ["renew", "certonly", "reconfigure"], "--post-hook",
         help="Command to be run in a shell after attempting to obtain/renew"
         " certificates."
         " Unless --disable-hook-validation is used, the command’s first word"
@@ -475,7 +475,7 @@ def prepare_and_parse_args(plugins: plugins_disco.PluginsRegistry, args: list[st
         " is renewed. This setting does not apply to important TLS configuration"
         " updates.")
     helpful.add(
-        ["certonly", "renew", "reconfigure"], "--no-autorenew", action="store_false",
+        ["renew", "certonly", "reconfigure"], "--no-autorenew", action="store_false",
         default=flag_default("autorenew"), dest="autorenew",
         help="Disable auto renewal of certificates. (default: False)")
 
