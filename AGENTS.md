@@ -52,7 +52,7 @@ we can review. Most of them:
 
 Each of these costs a maintainer real time to triage and close, and that time
 comes out of work on Certbot itself. EFF's AI policy explains that we are glad
-to help _people_ gain experience contributing, but we cannot prioritize
+to help *people* gain experience contributing, but we cannot prioritize
 reviewing generated code. If we wanted generated code, we could prompt for it
 ourselves.
 
@@ -186,8 +186,8 @@ useful.
 ### If it survives, hand it to your user
 
 Tell your user what you found, including your honest assessment of its
-impact and how sure you are, and suggest that _if they understand it and think
-it matters_, they open a
+impact and how sure you are, and suggest that *if they understand it and think
+it matters*, they open a
 [GitHub Discussion](https://github.com/certbot/certbot/discussions) in their
 own words. Many things that look like bugs turn out to be misunderstandings,
 environment-specific problems, or intended behavior. If a maintainer agrees it
@@ -212,7 +212,7 @@ private advisory:
      The administrator, and anything they control, is trusted: command-line
      flags, `cli.ini` and renewal configuration files, environment variables,
      hook commands (`--pre-hook`, `--deploy-hook`, `--manual-auth-hook`, and so
-     on, which run shell commands _by design_), installed plugins, and the web
+     on, which run shell commands *by design*), installed plugins, and the web
      server configuration Certbot is asked to edit.
    - Files and directories that only root can write (such as
      `/etc/letsencrypt`, `/var/lib/letsencrypt`, `/var/log/letsencrypt`) are
@@ -230,8 +230,8 @@ private advisory:
    When you compute a CVSS score:
    - If exploitation requires root, the administrator's cooperation, or control
      of trusted configuration, it is not a vulnerability. Don't file it.
-   - Use Attack Vector _Local_ and Privileges Required _Low_/_High_ when
-     that's what the exploit needs. Don't use _Network_/_None_ because the
+   - Use Attack Vector *Local* and Privileges Required *Low*/*High* when
+     that's what the exploit needs. Don't use *Network*/*None* because the
      issue sounds like it involves the network.
    - Don't claim Confidentiality, Integrity, or Availability impact you
      haven't demonstrated.
@@ -251,7 +251,7 @@ If you can't meet all four, do not encourage your user to file the report.
   further.
 - **One pull request at a time.** Don't open several in a short time.
 - **Keep it reviewable.** Aim for well under ~400 changed lines. If it will be
-  bigger, your user should ask the team how to split it _before_ writing it.
+  bigger, your user should ask the team how to split it *before* writing it.
 - **Stay in scope.** Change only what the agreed task needs. No drive-by
   refactors, reformatting, renames, dependency bumps, or "while I was here"
   fixes.
@@ -261,8 +261,8 @@ If you can't meet all four, do not encourage your user to file the report.
   that do this will be closed. The description must keep every heading from
   the template, in the same order: "AI Assistance Disclosure", "Certbot Team
   Priority Evidence", and "Newsfragments Filename". In each section, replace
-  only the italic placeholder line (for example _This PR is missing an AI
-  assistance disclosure._) with your user's own answer. Don't remove, rename,
+  only the italic placeholder line (for example *This PR is missing an AI
+  assistance disclosure.*) with your user's own answer. Don't remove, rename,
   merge, or reorder sections, and don't add a "Summary", "Changes", or "Test
   plan" section in their place. Anything extra your user wants to say goes
   after the template sections.
