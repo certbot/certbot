@@ -1,0 +1,1 @@
+`certbot renew --help` now does the same thing as `certbot --help renew`

@@ -365,7 +365,7 @@ class HelpfulArgumentParser:
         This function works around some of the limitations of argparse.
 
         """
-        found = False
+        found = None
         self.suppressed_verb = None
 
         # The verb should be "help" if there is a -h or --help, otherwise the first word in VERBS
@@ -380,20 +380,21 @@ class HelpfulArgumentParser:
                     verb = "certonly"
                 if verb == "everything":
                     verb = "run"
-                found = True
+                found = i
                 self.verb = verb
-                self.args.pop(i)
                 break
 
         # all verbs double as --help parameters
         if "-h" in self.args or "--help" in self.args:
-            if found:
+            if found is not None:
                 self.suppressed_verb = self.verb
             self.verb = "help"
             return
 
-        if not found:
+        if found is None:
             self.verb = "run"
+        else:
+            self.args.pop(found) # Don't allow argparse to see verb
 
     def prescan_for_flag(self, flag: str, possible_arguments: Iterable[Optional[str]]
                          ) -> Union[str, bool]:
