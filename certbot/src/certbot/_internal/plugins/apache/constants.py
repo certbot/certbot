@@ -38,6 +38,7 @@ ALL_SSL_OPTIONS_HASHES: list[str] = [
     '95f7367d4905a1cd0932a35ce476b4a639e2108dbd1eedf924a5ea9e51fecaf7',
     '3d8480fd56a70dbb969347a675c0aa8de8e82a7157d30afed321526ef5d0da80',
     '049ba620670e6bbfe71a2109242a590de772e0d1651d7effbd2defb56781e7f0',
+    '68bd2a9443ed3d325a4e536991d50d952cfbe7c7ec5b535ae491b0160f158ebf',
 ]
 """SHA256 hashes of the contents of previous versions of all versions of MOD_SSL_CONF_SRC"""
 

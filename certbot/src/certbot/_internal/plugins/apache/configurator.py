@@ -154,12 +154,9 @@ class ApacheConfigurator(common.Configurator):
         :return: the path to the TLS Apache configuration file to use
         :rtype: str
         """
-        # Disabling TLS session tickets is supported by Apache 2.4.11+ and OpenSSL 1.0.2l+.
-        # So for old versions of Apache we pick a configuration without this option.
-        min_openssl_version = util.parse_loose_version('1.0.2l')
         openssl_version = self.openssl_version(warn_on_no_mod_ssl)
-        if self.version < (2, 4, 11) or not openssl_version or \
-            util.parse_loose_version(openssl_version) < min_openssl_version:
+
+        def _warn_old_openssl() -> None:
             # If we're supposed to warn about failing to find mod_ssl, we already did it in the
             # openssl_version function and don't need to do it again here.
             if openssl_version is not None:
@@ -168,7 +165,23 @@ class ApacheConfigurator(common.Configurator):
                     'being installed at %s will not receive future updates. To get the latest '
                     'configuration version, update apache.',
                     self.mod_ssl_conf)
+
+        parsed_ssl_version = util.parse_loose_version(openssl_version) if openssl_version else None
+
+        # Disabling TLS session tickets is supported by Apache 2.4.11+ and OpenSSL 1.0.2l+.
+        # So for old versions of Apache we pick a configuration without this option.
+        min_openssl_version = util.parse_loose_version('1.0.2l')
+        if self.version < (2, 4, 11) or parsed_ssl_version is None or \
+            parsed_ssl_version < min_openssl_version:
+            _warn_old_openssl()
             return apache_util.find_ssl_apache_conf("old")
+
+        # OpenSSL 3.0-3.4 have the DHEat issue, so we set the Curves.
+        min_openssl_mlkem = util.parse_loose_version('3.5.0')
+        if parsed_ssl_version < min_openssl_mlkem:
+            return apache_util.find_ssl_apache_conf("no-mlkem")
+
+        # OpenSSL 3.5+ does not have DHEat and supports mlkem, so we don't list the curves.
         return apache_util.find_ssl_apache_conf("current")
 
     def _override_cmds(self) -> None:

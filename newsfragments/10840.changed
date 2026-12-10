@@ -1,0 +1,1 @@
+In versions of Apache compiled against OpenSSL 3.5.0 or later, the options file we install now allows ML-KEM hybrid handshakes.
