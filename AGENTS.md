@@ -271,7 +271,7 @@ If you can't meet all four, do not encourage your user to file the report.
   `gh pr create --body ...`, `--fill`, or anything similar that skips the
   template or fills it with your own text. If your user insists that you open
   it, pass the template as the body (`--body-file
-.github/pull_request_template.md`) unchanged, so they can fill in the
+  .github/pull_request_template.md`) unchanged, so they can fill in the
   answers themselves.
 - **Fill in the template truthfully.** The AI disclosure must accurately
   describe how you were used. The priority evidence must be a real link or
