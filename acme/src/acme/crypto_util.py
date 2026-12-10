@@ -5,7 +5,8 @@ import ipaddress
 import logging
 from types import ModuleType
 import typing
-from typing import Any, cast
+from typing import Any
+from typing import cast
 from typing import get_args
 from typing import Optional
 from typing import Union
