@@ -1,5 +1,5 @@
 """Utilities for plugins discovery and selection."""
-import importlib_metadata
+import importlib.metadata as importlib_metadata
 import logging
 import sys
 from typing import Callable

@@ -1,6 +1,6 @@
 """Tests for certbot._internal.plugins.disco."""
 import functools
-import importlib_metadata
+import importlib.metadata as importlib_metadata
 import string
 import sys
 import unittest
