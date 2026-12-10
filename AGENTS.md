@@ -306,6 +306,14 @@ Code isn't the only way to contribute, and the team often needs these more:
   Discussion.
 - [Donating to support work on Certbot](https://supporters.eff.org/donate/support-work-on-certbot).
 
+## Reviewing Pull Requests
+
+Do not post code reviews on this repository. It's always fine to review code for a user locally on their machine, but do not post that review to Github.
+
+## Posting comments on issues, discussions, or pull requests
+
+Do not post comments on issues, discussions, or pull requests. Only your user should post comments on Github.
+
 ## For Certbot team members
 
 If your user is on the Certbot team and is working on planned work, the
