@@ -6,6 +6,8 @@ import logging
 from types import ModuleType
 import typing
 from typing import Any
+from typing import cast
+from typing import get_args
 from typing import Optional
 from typing import Union
 import warnings
@@ -13,7 +15,7 @@ import sys
 
 from cryptography import x509
 from cryptography.hazmat.primitives import hashes, serialization
-from cryptography.hazmat.primitives.asymmetric import dsa, rsa, ec, ed25519, ed448, types
+from cryptography.hazmat.primitives.asymmetric import types
 from cryptography.hazmat.primitives.serialization import Encoding
 from OpenSSL import crypto
 
@@ -68,21 +70,7 @@ class Format(enum.IntEnum):
             return Encoding.PEM
 
 
-# Annoyingly, due to a mypy bug, we can't use Union[] types in
-# isinstance expressions without causing false mypy errors. So we have to
-# recreate the type collection as a tuple here. And no, typing.get_args doesn't
-# work due to another mypy bug.
-#
-# mypy issues:
-#  * https://github.com/python/mypy/issues/17680
-#  * https://github.com/python/mypy/issues/15106
-CertificateIssuerPrivateKeyTypesTpl = (
-    dsa.DSAPrivateKey,
-    rsa.RSAPrivateKey,
-    ec.EllipticCurvePrivateKey,
-    ed25519.Ed25519PrivateKey,
-    ed448.Ed448PrivateKey,
-)
+_ISSUER_KEY_TYPES = get_args(types.CertificateIssuerPrivateKeyTypes)
 
 
 def make_csr(
@@ -107,8 +95,13 @@ def make_csr(
 
     """
     private_key = serialization.load_pem_private_key(private_key_pem, password=None)
-    if not isinstance(private_key, CertificateIssuerPrivateKeyTypesTpl):
+    if not isinstance(private_key, _ISSUER_KEY_TYPES):
         raise ValueError(f"Invalid private key type: {type(private_key)}")
+    # despite the fact that we literally just verified private_key's type, there's a mypy bug that
+    # seemingly breaks type checks after a `not isinstance(x, T)` check when using `get_args`.
+    # so we manually cast the type to what we already know it is
+    # https://github.com/python/mypy/issues/15106
+    issuer_key = cast(types.CertificateIssuerPrivateKeyTypes, private_key)
     if domains is None:
         domains = []
     if ipaddrs is None:
@@ -137,7 +130,7 @@ def make_csr(
             critical=False,
         )
 
-    csr = builder.sign(private_key, hashes.SHA256())
+    csr = builder.sign(issuer_key, hashes.SHA256())
     return csr.public_bytes(Encoding.PEM)
 
 
