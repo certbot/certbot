@@ -907,7 +907,7 @@ If this is successful, the new renewal options will be saved and will apply to f
 You will need to specify the ``--cert-name``, which can be found by running ``certbot certificates``.
 
 A list of common options that may be updated with the ``reconfigure`` command can be found by running
-``certbot --help reconfigure``, with additional options in ``certbot --help all``.
+``certbot --help reconfigure``.
 
 As a practical example, if you were using the ``webroot`` authenticator and had relocated your website to another directory,
 you can change the ``--webroot-path`` to the new directory using the following command:

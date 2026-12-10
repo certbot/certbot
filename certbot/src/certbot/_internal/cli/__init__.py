@@ -230,7 +230,7 @@ def prepare_and_parse_args(plugins: plugins_disco.PluginsRegistry, args: list[st
              "but does not match the requested domains, renew it now, "
              "regardless of whether it is near expiry.")
     helpful.add(
-        "automation", "--reuse-key", dest="reuse_key",
+        ["automation", "certonly", "renew", "reconfigure"], "--reuse-key", dest="reuse_key",
         action="store_true", default=flag_default("reuse_key"),
         help="When renewing, use the same private key as the existing "
              "certificate.")
@@ -250,7 +250,7 @@ def prepare_and_parse_args(plugins: plugins_disco.PluginsRegistry, args: list[st
              "then reused in future renewals.")
 
     helpful.add(
-        ["automation", "renew", "certonly"],
+        ["automation", "renew", "reconfigure", "certonly"],
         "--allow-subset-of-names", action="store_true",
         default=flag_default("allow_subset_of_names"),
         help="When performing domain validation, do not consider it a failure "
@@ -297,11 +297,11 @@ def prepare_and_parse_args(plugins: plugins_disco.PluginsRegistry, args: list[st
         help=config_help("no_verify_ssl"),
         default=flag_default("no_verify_ssl"))
     helpful.add(
-        ["testing", "standalone", "manual"], "--http-01-port", type=int,
-        dest="http01_port",
+        ["testing", "standalone", "manual", "certonly", "renew", "reconfigure"], "--http-01-port",
+        type=int, dest="http01_port",
         default=flag_default("http01_port"), help=config_help("http01_port"))
     helpful.add(
-        ["testing", "standalone"], "--http-01-address",
+        ["testing", "standalone", "certonly", "renew", "reconfigure"], "--http-01-address",
         dest="http01_address",
         default=flag_default("http01_address"), help=config_help("http01_address"))
     helpful.add(
@@ -314,20 +314,20 @@ def prepare_and_parse_args(plugins: plugins_disco.PluginsRegistry, args: list[st
         help="Be willing to replace or renew valid certificates with invalid "
              "(testing/staging) certificates")
     helpful.add(
-        "security", "--rsa-key-size", type=int, metavar="N",
+        ["security", "certonly", "renew", "reconfigure"], "--rsa-key-size", type=int, metavar="N",
         default=flag_default("rsa_key_size"), help=config_help("rsa_key_size"))
     helpful.add(
-        "security", "--key-type", choices=['rsa', 'ecdsa'], type=str,
-        default=flag_default("key_type"), help=config_help("key_type"))
+        ["security", "certonly", "renew", "reconfigure"], "--key-type", choices=['rsa', 'ecdsa'],
+        type=str, default=flag_default("key_type"), help=config_help("key_type"))
     helpful.add(
-        "security", "--elliptic-curve", type=str, choices=[
+        ["security", "certonly", "renew", "reconfigure"], "--elliptic-curve", type=str, choices=[
             'secp256r1',
             'secp384r1',
             'secp521r1',
         ], metavar="N",
         default=flag_default("elliptic_curve"), help=config_help("elliptic_curve"))
     helpful.add(
-        "security", "--must-staple", action="store_true",
+        ["security", "certonly", "renew", "reconfigure"], "--must-staple", action="store_true",
         dest="must_staple", default=flag_default("must_staple"),
         help=config_help("must_staple"))
     helpful.add(
@@ -375,22 +375,22 @@ def prepare_and_parse_args(plugins: plugins_disco.PluginsRegistry, args: list[st
         help="Require that all configuration files are owned by the current "
              "user; only needed if your config is somewhere unsafe like /tmp/")
     helpful.add(
-        [None, "certonly", "renew", "run"],
+        [None, "certonly", "renew", "reconfigure", "run"],
         "--required-profile", dest="required_profile",
         default=flag_default("required_profile"), help=config_help("required_profile")
     )
     helpful.add(
-        [None, "certonly", "renew", "run"],
+        [None, "certonly", "renew", "reconfigure", "run"],
         "--preferred-profile", dest="preferred_profile",
         default=flag_default("preferred_profile"), help=config_help("preferred_profile")
     )
     helpful.add(
-        [None, "certonly", "renew", "run"],
+        [None, "certonly", "renew", "reconfigure", "run"],
         "--preferred-chain", dest="preferred_chain",
         default=flag_default("preferred_chain"), help=config_help("preferred_chain")
     )
     helpful.add(
-        ["manual", "standalone", "certonly", "renew"],
+        ["manual", "standalone", "certonly", "renew", "reconfigure"],
         "--preferred-challenges", dest="pref_challs",
         action=_PrefChallAction, default=flag_default("pref_challs"),
         help='A sorted, comma delimited list of the preferred challenge to '
@@ -407,7 +407,7 @@ def prepare_and_parse_args(plugins: plugins_disco.PluginsRegistry, args: list[st
         default=flag_default("issuance_timeout"),
         help=config_help("issuance_timeout"))
     helpful.add(
-        ["renew", "reconfigure"], "--pre-hook",
+        ["renew", "certonly", "reconfigure"], "--pre-hook",
         help="Command to be run in a shell before obtaining any certificates."
         " Unless --disable-hook-validation is used, the command’s first word"
         " must be the absolute pathname of an executable or one found via the"
@@ -418,7 +418,7 @@ def prepare_and_parse_args(plugins: plugins_disco.PluginsRegistry, args: list[st
         " obtained/renewed. When renewing several certificates that have"
         " identical pre-hooks, only the first will be executed.")
     helpful.add(
-        ["renew", "reconfigure"], "--post-hook",
+        ["renew", "certonly", "reconfigure"], "--post-hook",
         help="Command to be run in a shell after attempting to obtain/renew"
         " certificates."
         " Unless --disable-hook-validation is used, the command’s first word"
@@ -475,7 +475,7 @@ def prepare_and_parse_args(plugins: plugins_disco.PluginsRegistry, args: list[st
         " is renewed. This setting does not apply to important TLS configuration"
         " updates.")
     helpful.add(
-        "renew", "--no-autorenew", action="store_false",
+        ["renew", "certonly", "reconfigure"], "--no-autorenew", action="store_false",
         default=flag_default("autorenew"), dest="autorenew",
         help="Disable auto renewal of certificates. (default: False)")
 
