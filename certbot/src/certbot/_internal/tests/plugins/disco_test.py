@@ -1,5 +1,6 @@
 """Tests for certbot._internal.plugins.disco."""
 import functools
+import importlib_metadata
 import string
 import sys
 import unittest
@@ -12,11 +13,6 @@ from certbot import interfaces
 from certbot._internal.plugins import null
 from certbot._internal.plugins import standalone
 from certbot._internal.plugins import webroot
-
-if sys.version_info >= (3, 10):  # pragma: no cover
-    import importlib.metadata as importlib_metadata
-else:
-    import importlib_metadata
 
 
 class _EntryPointLoadFail(importlib_metadata.EntryPoint):

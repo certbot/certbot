@@ -1,4 +1,5 @@
 """Utilities for plugins discovery and selection."""
+import importlib_metadata
 import logging
 import sys
 from typing import Callable
@@ -15,11 +16,6 @@ from certbot import interfaces
 from certbot._internal import constants
 from certbot.compat import os
 from certbot.errors import Error
-
-if sys.version_info >= (3, 10):  # pragma: no cover
-    import importlib.metadata as importlib_metadata
-else:
-    import importlib_metadata
 
 logger = logging.getLogger(__name__)
 
