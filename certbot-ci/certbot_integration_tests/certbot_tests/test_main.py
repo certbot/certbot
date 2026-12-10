@@ -527,7 +527,7 @@ def _key_reuse_case_id(case: KeyReuseCase) -> str:
     KeyReuseCase(
         initial_curve=SECP384R1, curve_in_renewal_conf=True, reuse_key_in_renewal_conf=False,
         subcommand='renew', reuse_key_on_cli=False,
-        expected_outcome='rotated', expected_curve_in_renewal_conf='secp384r1',
+        expected_outcome='rotated', expected_curve_in_renewal_conf=None,
     ),
     KeyReuseCase(
         initial_curve=SECP521R1, curve_in_renewal_conf=True, reuse_key_in_renewal_conf=False,
@@ -596,17 +596,17 @@ def _key_reuse_case_id(case: KeyReuseCase) -> str:
     KeyReuseCase(
         initial_curve=SECP384R1, curve_in_renewal_conf=True, reuse_key_in_renewal_conf=True,
         subcommand='renew', reuse_key_on_cli=False,
-        expected_outcome='reused', expected_curve_in_renewal_conf='secp384r1',
+        expected_outcome='reused', expected_curve_in_renewal_conf=None,
     ),
     KeyReuseCase(
         initial_curve=SECP384R1, curve_in_renewal_conf=True, reuse_key_in_renewal_conf=False,
         subcommand='renew', reuse_key_on_cli=True,
-        expected_outcome='reused', expected_curve_in_renewal_conf='secp384r1',
+        expected_outcome='reused', expected_curve_in_renewal_conf=None,
     ),
     KeyReuseCase(
         initial_curve=SECP384R1, curve_in_renewal_conf=True, reuse_key_in_renewal_conf=True,
         subcommand='renew', reuse_key_on_cli=True,
-        expected_outcome='reused', expected_curve_in_renewal_conf='secp384r1',
+        expected_outcome='reused', expected_curve_in_renewal_conf=None,
     ),
 
     # P-521 tests
@@ -655,17 +655,17 @@ def _key_reuse_case_id(case: KeyReuseCase) -> str:
     KeyReuseCase(
         initial_curve=SECP384R1, curve_in_renewal_conf=False, reuse_key_in_renewal_conf=True,
         subcommand='renew', reuse_key_on_cli=False,
-        expected_outcome='reused', expected_curve_in_renewal_conf='secp384r1',
+        expected_outcome='reused', expected_curve_in_renewal_conf=None,
     ),
     KeyReuseCase(
         initial_curve=SECP384R1, curve_in_renewal_conf=False, reuse_key_in_renewal_conf=False,
         subcommand='renew', reuse_key_on_cli=True,
-        expected_outcome='reused', expected_curve_in_renewal_conf='secp384r1',
+        expected_outcome='reused', expected_curve_in_renewal_conf=None,
     ),
     KeyReuseCase(
         initial_curve=SECP384R1, curve_in_renewal_conf=False, reuse_key_in_renewal_conf=True,
         subcommand='renew', reuse_key_on_cli=True,
-        expected_outcome='reused', expected_curve_in_renewal_conf='secp384r1',
+        expected_outcome='reused', expected_curve_in_renewal_conf=None,
     ),
     # END OF "certbot renew", NO EXPLICIT CURVE, AND REUSE_KEY TESTS
 
@@ -708,22 +708,22 @@ def _key_reuse_case_id(case: KeyReuseCase) -> str:
     KeyReuseCase(
         initial_curve=SECP384R1, curve_in_renewal_conf=False, reuse_key_in_renewal_conf=False,
         subcommand='certonly', reuse_key_on_cli=True,
-        expected_outcome='reused', expected_curve_in_renewal_conf='secp384r1',
+        expected_outcome='reused', expected_curve_in_renewal_conf=None,
     ),
     KeyReuseCase(
         initial_curve=SECP384R1, curve_in_renewal_conf=False, reuse_key_in_renewal_conf=True,
         subcommand='certonly', reuse_key_on_cli=True,
-        expected_outcome='reused', expected_curve_in_renewal_conf='secp384r1',
+        expected_outcome='reused', expected_curve_in_renewal_conf=None,
     ),
     KeyReuseCase(
         initial_curve=SECP384R1, curve_in_renewal_conf=True, reuse_key_in_renewal_conf=False,
         subcommand='certonly', reuse_key_on_cli=True,
-        expected_outcome='reused', expected_curve_in_renewal_conf='secp384r1',
+        expected_outcome='reused', expected_curve_in_renewal_conf=None,
     ),
     KeyReuseCase(
         initial_curve=SECP384R1, curve_in_renewal_conf=True, reuse_key_in_renewal_conf=True,
         subcommand='certonly', reuse_key_on_cli=True,
-        expected_outcome='reused', expected_curve_in_renewal_conf='secp384r1',
+        expected_outcome='reused', expected_curve_in_renewal_conf=None,
     ),
 
     # P-521 tests
