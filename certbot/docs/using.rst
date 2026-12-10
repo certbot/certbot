@@ -342,6 +342,7 @@ dns-enum_               Y    N    DNS Authentication using enum DNS
 dns-hosttech_           Y    N    DNS Authentication using the Hosttech DNS API
 dns-nicmanager_         Y    N    DNS Authentication using the nicmanager AnycastDNS API
 dns-connbyte_           Y    N    DNS Authentication using the ConnByte DNS API
+dns-realtimeregister_   Y    N    DNS Authentication using the Realtime Register API
 ======================= ==== ==== =================================================================
 
 .. _haproxy: https://github.com/greenhost/certbot-haproxy
@@ -385,6 +386,7 @@ dns-connbyte_           Y    N    DNS Authentication using the ConnByte DNS API
 .. _dns-hosttech: https://github.com/bunkerity/certbot-dns-hosttech
 .. _dns-nicmanager: https://github.com/jp1337/certbot-dns-nicmanager
 .. _dns-connbyte: https://github.com/SteffenBarthel/certbot-dns-connbyte
+.. _dns-realtimeregister: https://github.com/PJEilers/certbot-realtimeregister-dns
 
 If you're interested, you can also :ref:`write your own plugin <dev-plugin>`.
 
