@@ -1668,7 +1668,7 @@ class InstallSslOptionsConfTest(util.ApacheTest):
         assert 'old' in self.config.pick_apache_config()
         assert has_logged_warning()
 
-        # old apache, new openssl
+        # old apache, medium openssl
         mock_warning.reset_mock()
         mock_openssl_version.return_value = '1.0.2m'
         assert 'old' in self.config.pick_apache_config()
@@ -1687,9 +1687,15 @@ class InstallSslOptionsConfTest(util.ApacheTest):
         assert 'old' in self.config.pick_apache_config()
         assert has_logged_warning()
 
-        # new apache, new openssl
+        # new apache, medium openssl
         mock_warning.reset_mock()
         mock_openssl_version.return_value = '1.0.2m'
+        assert 'no-mlkem' in self.config.pick_apache_config()
+        assert not has_logged_warning()
+
+        # new apache, newest openssl
+        mock_warning.reset_mock()
+        mock_openssl_version.return_value = '3.5.0'
         assert 'current' in self.config.pick_apache_config()
         assert not has_logged_warning()
 
