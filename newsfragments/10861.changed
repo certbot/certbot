@@ -1,0 +1,1 @@
+Previously, Certbot and ACME mirrored types from the cryptography package which added maintenance friction. Instead, we now import those types directly. This won't meaningfully affect users, but it will result in the removal of `acme.crypto_util.CertificateIssuerPrivateKeyTypesTpl` in the next minor release.
