@@ -97,8 +97,9 @@ def make_csr(
     if not isinstance(private_key, _ISSUER_KEY_TYPES):
         raise ValueError(f"Invalid private key type: {type(private_key)}")
     # despite the fact that we literally just verified private_key's type, there's a mypy bug that
-    # seemingly breaks type checks after a `not isinstance(x, T)` check. so we manually cast the
-    # type to what we already know it is
+    # seemingly breaks type checks after a `not isinstance(x, T)` check when using `get_args`.
+    # so we manually cast the type to what we already know it is
+    # https://github.com/python/mypy/issues/15106
     issuer_key = cast(types.CertificateIssuerPrivateKeyTypes, private_key)
     if domains is None:
         domains = []
