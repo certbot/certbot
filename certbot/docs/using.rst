@@ -343,6 +343,7 @@ dns-hosttech_           Y    N    DNS Authentication using the Hosttech DNS API
 dns-nicmanager_         Y    N    DNS Authentication using the nicmanager AnycastDNS API
 dns-connbyte_           Y    N    DNS Authentication using the ConnByte DNS API
 dns-realtimeregister_   Y    N    DNS Authentication using the Realtime Register API
+dns-noderings_          Y    N    DNS Authentication using the NodeRings DNS API
 ======================= ==== ==== =================================================================
 
 .. _haproxy: https://github.com/greenhost/certbot-haproxy
@@ -387,6 +388,7 @@ dns-realtimeregister_   Y    N    DNS Authentication using the Realtime Register
 .. _dns-nicmanager: https://github.com/jp1337/certbot-dns-nicmanager
 .. _dns-connbyte: https://github.com/SteffenBarthel/certbot-dns-connbyte
 .. _dns-realtimeregister: https://github.com/PJEilers/certbot-realtimeregister-dns
+.. _dns-noderings: https://github.com/noderings/certbot-dns-noderings
 
 If you're interested, you can also :ref:`write your own plugin <dev-plugin>`.
 
