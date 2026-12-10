@@ -1416,7 +1416,7 @@ class MainTest(test_util.ConfigTestCase):
         assert mock_report.call_count == 1
         assert cert_path in mock_report.call_args[0][2]
         assert key_path in mock_report.call_args[0][3]
-        assert 'Donating to EFF' in mock_register.call_args[0][1]
+        assert 'Help support the development of Certbot' in mock_register.call_args[0][1]
         assert mock_subscription.called is True
 
     def _test_renewal_common(self, due_for_renewal, extra_args, log_out=None,
@@ -1505,7 +1505,7 @@ class MainTest(test_util.ConfigTestCase):
             lineage.latest_common_version())
         assert mock_report.call_count == 1
         assert 'fullchain.pem' in mock_report.call_args[0][2]
-        assert 'Donating to EFF' in mock_register.call_args[0][1]
+        assert 'Help support the development of Certbot' in mock_register.call_args[0][1]
 
     @mock.patch('certbot._internal.main.display_util.notify')
     @mock.patch('certbot._internal.log.logging.handlers.RotatingFileHandler.doRollover')
@@ -1785,7 +1785,7 @@ class MainTest(test_util.ConfigTestCase):
         assert 'cert_512.pem' in mock_csr_report.call_args[0][1]
         assert mock_csr_report.call_args[0][2] is None
         assert 'fullchain.pem' in mock_csr_report.call_args[0][3]
-        assert 'Donating to EFF' in mock_register.call_args[0][1]
+        assert 'Help support the development of Certbot' in mock_register.call_args[0][1]
         assert mock_subscription.called is True
 
     @mock.patch('certbot._internal.main._csr_report_new_cert')

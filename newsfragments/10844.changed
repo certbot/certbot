@@ -1,1 +1,1 @@
-The donation message shown after a certificate is issued now links only to EFF, at https://eff.org/support-certbot.
+The message shown after a certificate is issued now reads "Help support the development of Certbot: https://eff.org/support-certbot".
