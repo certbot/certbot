@@ -14,7 +14,7 @@ import sys
 
 from cryptography import x509
 from cryptography.hazmat.primitives import hashes, serialization
-from cryptography.hazmat.primitives.asymmetric import dsa, rsa, ec, ed25519, ed448, types
+from cryptography.hazmat.primitives.asymmetric import types
 from cryptography.hazmat.primitives.serialization import Encoding
 from OpenSSL import crypto
 
@@ -68,15 +68,6 @@ class Format(enum.IntEnum):
         else:
             return Encoding.PEM
 
-
-# REMOVEME: this is obsolete detritus that should be removed in the next minor release
-CertificateIssuerPrivateKeyTypesTpl = (
-    dsa.DSAPrivateKey,
-    rsa.RSAPrivateKey,
-    ec.EllipticCurvePrivateKey,
-    ed25519.Ed25519PrivateKey,
-    ed448.Ed448PrivateKey,
-)
 
 _ISSUER_KEY_TYPES = get_args(types.CertificateIssuerPrivateKeyTypes)
 
