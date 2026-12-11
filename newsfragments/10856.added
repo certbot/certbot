@@ -1,0 +1,1 @@
+`certbot certificates` now shows the key strength of listed certificates.

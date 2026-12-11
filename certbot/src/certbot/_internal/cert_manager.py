@@ -281,9 +281,18 @@ def human_readable_cert_info(config: configuration.NamespaceConfig, cert: storag
 
     valid_string = "{0} ({1})".format(cert.target_expiry, status)
     serial = format(crypto_util.get_serial_from_cert(cert.cert_path), 'x')
+    # only load the key once
+    cert_private_key_type = cert.private_key_type
+    if cert_private_key_type == 'RSA':
+        size_value = str(cert.rsa_key_size)
+    elif cert_private_key_type == 'ECDSA':
+        # we know this won't be None, strify to let mypy know
+        size_value = str(cert.elliptic_curve_human_name)
+    else:
+        size_value = 'N/A'
     certinfo.append(f"  Certificate Name: {cert.lineagename}\n"
                     f"    Serial Number: {serial}\n"
-                    f"    Key Type: {cert.private_key_type}\n"
+                    f"    Key Type: {cert_private_key_type} ({size_value})\n"
                     f'    Identifiers: {" ".join(map(str, cert.sans()))}\n'
                     f"    Expiry Date: {valid_string}\n"
                     f"    Certificate Path: {cert.fullchain}\n"

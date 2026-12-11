@@ -221,6 +221,8 @@ class CertificatesTest(BaseCertManagerTest):
         cert.target_expiry = expiry
         cert.sans.return_value = [san.DNSName("nameone"), san.DNSName("nametwo")]
         cert.is_test_cert = False
+        cert.private_key_type = 'RSA'
+        cert.rsa_key_size = 2048
         parsed_certs = [cert]
 
         mock_config = mock.MagicMock(certname=None, lineagename=None)
@@ -234,6 +236,7 @@ class CertificatesTest(BaseCertManagerTest):
 
         out = get_report()
         assert "INVALID: EXPIRED" in out
+        assert "Key Type: RSA (2048)" in out
 
         cert.target_expiry += datetime.timedelta(hours=2)
         # pylint: disable=protected-access

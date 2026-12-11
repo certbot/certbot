@@ -42,6 +42,7 @@ ALL_FOUR = ("cert", "privkey", "chain", "fullchain")
 README = "README"
 CURRENT_VERSION = parse_loose_version(certbot.__version__)
 BASE_PRIVKEY_MODE = 0o600
+CURVE_HUMAN_NAMES = {'secp256r1': 'P-256', 'secp384r1': 'P-384', 'secp521r1': 'P-521'}
 
 # pylint: disable=too-many-lines
 
@@ -1133,6 +1134,17 @@ class RenewableCert(interfaces.RenewableCert):
         if isinstance(key, EllipticCurvePrivateKey):
             return key.curve.name
         return None
+
+    @property
+    def elliptic_curve_human_name(self) -> Optional[str]:
+        """
+        :returns: If the private key is an elliptic key, the name of its curve
+                  in a human-readable form such as P-384. If the curve is not defined in
+                  CURVE_HUMAN_NAMES, defaults to the curve name from `cryptography`.
+        :rtype: str
+        """
+        curve = self.elliptic_curve
+        return CURVE_HUMAN_NAMES.get(curve, curve) if curve else None
 
     def save_successor(self, prior_version: int, new_cert: bytes, new_privkey: bytes,
                        new_chain: bytes, cli_config: configuration.NamespaceConfig) -> int:
