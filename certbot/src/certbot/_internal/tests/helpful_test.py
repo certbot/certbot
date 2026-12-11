@@ -43,9 +43,16 @@ class TestDetermineVerbs:
         assert arg_parser.args == ["potato"]
 
     def test_determine_verb_help(self):
-        arg_parser = HelpfulArgumentParser(['--help', 'everything'], {})
+        arg_parser = HelpfulArgumentParser(['--help', 'renew'], {})
         assert arg_parser.verb == "help"
-        assert arg_parser.args == ["--help", "everything"]
+        assert arg_parser.args == ["--help", "renew"]
+        assert arg_parser.help_arg == "renew"
+
+        arg_parser = HelpfulArgumentParser(['renew', '--help'], {})
+        assert arg_parser.verb == "help"
+        assert arg_parser.args == ["renew", "--help"]
+        assert arg_parser.help_arg == "renew"
+
         arg_parser = HelpfulArgumentParser(['-d', 'some_domain', '--help',
                                                'all'], {})
         assert arg_parser.verb == "help"

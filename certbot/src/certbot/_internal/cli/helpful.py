@@ -76,17 +76,21 @@ class HelpfulArgumentParser:
 
         self.args = args
 
-        if self.args and self.args[0] == 'help':
-            self.args[0] = '--help'
+        self.determine_verb() # Alters self.args
 
-        self.determine_verb()
+        # Set help_arg. This is the string after --help, or "true" (general help) if none
         help1 = self.prescan_for_flag("-h", self.help_topics)
         help2 = self.prescan_for_flag("--help", self.help_topics)
         self.help_arg: Union[str, bool]
+        self.suppressed_verb: Optional[str]
+        # If both -h and --help are present, prefer whichever is a string, otherwise prefer -h
         if isinstance(help1, bool) and isinstance(help2, bool):
             self.help_arg = help1 or help2
         else:
             self.help_arg = help1 if isinstance(help1, str) else help2
+        # Support "verb --help" order
+        if isinstance(self.help_arg, bool) and self.suppressed_verb:
+            self.help_arg = self.suppressed_verb
 
         short_usage = self._usage_string(plugins, self.help_arg)
 
@@ -361,23 +365,36 @@ class HelpfulArgumentParser:
         This function works around some of the limitations of argparse.
 
         """
-        if "-h" in self.args or "--help" in self.args:
-            # all verbs double as help arguments; don't get them confused
-            self.verb = "help"
-            return
+        found = None
+        self.suppressed_verb = None
 
+        # The verb should be "help" if there is a -h or --help, otherwise the first word in VERBS
         for i, token in enumerate(self.args):
+            if token == "help": # Aid help1/help2 check later
+                self.args[i] = "--help"
+                break
+
             if token in self.VERBS:
                 verb = token
                 if verb == "auth":
                     verb = "certonly"
                 if verb == "everything":
                     verb = "run"
+                found = i
                 self.verb = verb
-                self.args.pop(i)
-                return
+                break
 
-        self.verb = "run"
+        # all verbs double as --help parameters
+        if "-h" in self.args or "--help" in self.args:
+            if found is not None:
+                self.suppressed_verb = self.verb
+            self.verb = "help"
+            return
+
+        if found is None:
+            self.verb = "run"
+        else:
+            self.args.pop(found) # Don't allow argparse to see verb
 
     def prescan_for_flag(self, flag: str, possible_arguments: Iterable[Optional[str]]
                          ) -> Union[str, bool]:
