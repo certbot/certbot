@@ -285,11 +285,9 @@ def human_readable_cert_info(config: configuration.NamespaceConfig, cert: storag
     cert_private_key_type = cert.private_key_type
     if cert_private_key_type == 'RSA':
         size_value = str(cert.rsa_key_size)
-    elif cert_private_key_type == 'ECDSA':
+    else: # ECDSA; matches logic in storage.py
         # we know this won't be None, strify to let mypy know
         size_value = str(cert.elliptic_curve_human_name)
-    else:
-        size_value = 'N/A'
     certinfo.append(f"  Certificate Name: {cert.lineagename}\n"
                     f"    Serial Number: {serial}\n"
                     f"    Key Type: {cert_private_key_type} ({size_value})\n"
