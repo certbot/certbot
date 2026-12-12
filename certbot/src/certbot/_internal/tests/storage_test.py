@@ -796,6 +796,13 @@ class RenewableCertTests(BaseRenewableCertTest):
             assert mock_unlink.call_count == 1 * len(ALL_FOUR)
             assert "1.pem" in mock_unlink.call_args_list[0][0][0]
 
+    def test_elliptic_curve_human_name(self):
+        self._write_out_kind("privkey", 1, test_util.load_vector("ec_secp384r1_key.pem"))
+        assert self.test_rc.elliptic_curve_human_name == "P-384"
+        self._write_out_kind("privkey", 1, test_util.load_vector("rsa2048_key.pem"))
+        assert self.test_rc.elliptic_curve_human_name is None
+
+
 class DeleteFilesTest(BaseRenewableCertTest):
     """Tests for certbot._internal.storage.delete_files"""
     def setUp(self):
