@@ -98,7 +98,7 @@ def find_python_executable() -> str:
         output_version = subprocess.check_output(['py', '-3', '--version'],
                                                  universal_newlines=True, stderr=subprocess.STDOUT)
         if _check_version(output_version.strip().split()[1]):
-            return subprocess.check_output(['py', env_arg, '-c',
+            return subprocess.check_output(['py', '-3', '-c',
                                             'import sys; sys.stdout.write(sys.executable);'],
                                            universal_newlines=True)
     except (subprocess.CalledProcessError, OSError):
