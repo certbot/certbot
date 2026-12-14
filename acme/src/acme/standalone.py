@@ -214,6 +214,7 @@ class HTTP01RequestHandler(BaseHTTPServer.BaseHTTPRequestHandler):
             self.log_message("No resources to serve")
         self.log_message("%s does not correspond to any resource. ignoring",
                          self.path)
+        self.handle_404()
 
     @classmethod
     def partial_init(cls, simple_http_resources: set[HTTP01RequestHandler.HTTP01Resource],
