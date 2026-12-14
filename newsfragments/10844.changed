@@ -1,1 +1,1 @@
-The message shown after a certificate is issued now reads "Help support the development of Certbot: https://eff.org/support-certbot".
+The message shown after a certificate is issued now asks users to help support the development of Certbot at https://eff.org/support-certbot.

@@ -78,7 +78,10 @@ def _suggest_donation_if_appropriate(config: configuration.NamespaceConfig) -> N
         return
     util.atexit_register(
         display_util.notification,
-        "Help support the development of Certbot: https://eff.org/support-certbot",
+        "\n"
+        "Help support the development of Certbot:\n"
+        "https://eff.org/support-certbot\n"
+        "\n",
         pause=False
     )
 
