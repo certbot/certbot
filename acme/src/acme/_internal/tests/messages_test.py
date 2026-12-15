@@ -326,7 +326,7 @@ class RegistrationTest(unittest.TestCase):
     def test_errors_on_private_keys(self):
         from acme.messages import Registration
         from josepy.errors import DeserializationError
-        self.jobj_from['key'] = KEY
+        self.jobj_from['key'] = jose.JWKRSA(key=KEY).to_json()
         with pytest.raises(DeserializationError):
             Registration.from_json(self.jobj_from)
 
