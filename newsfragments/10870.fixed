@@ -1,5 +1,0 @@
-Updates the josepy version used in both certbot and acme to 2.4.0, which addresses two high-impact security vulnerabilities:
-* https://github.com/certbot/josepy/security/advisories/GHSA-9vrr-mv4r-2xhg
-* https://github.com/certbot/josepy/security/advisories/GHSA-8x3q-h44v-5jrc
-
-Most users of Certbot are unaffected by these. Users of acme who parse untrusted input, such as ACME servers, should update to acme v5.12.0.
