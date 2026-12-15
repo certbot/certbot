@@ -4,6 +4,31 @@ Certbot adheres to [Semantic Versioning](https://semver.org/).
 
 <!-- towncrier release notes start -->
 
+## 5.12.0 - 2026-12-15
+
+### Added
+
+- `certbot certificates` now shows the key strength of listed certificates. ([#10856](https://github.com/certbot/certbot/issues/10856))
+
+### Changed
+
+- Dropped support for Python 3.10, which hit EOL earlier this year. Certbot's oldest supported Python version is now 3.11. ([#10804](https://github.com/certbot/certbot/issues/10804))
+- In versions of Apache compiled against OpenSSL 3.5.0 or later, the options file we install now allows ML-KEM hybrid handshakes. ([#10840](https://github.com/certbot/certbot/issues/10840))
+- The message shown after a certificate is issued now asks users to help support the development of Certbot at https://eff.org/support-certbot. ([#10844](https://github.com/certbot/certbot/issues/10844))
+- Previously, Certbot and ACME mirrored types from the cryptography package which added maintenance friction. Instead, we now import those types directly. This won't meaningfully affect users, but it does remove `acme.crypto_util.CertificateIssuerPrivateKeyTypesTpl`, a value which is technically public API but we're pretty sure nobody uses. ([#10861](https://github.com/certbot/certbot/issues/10861))
+
+### Fixed
+
+- Listed several flags under additional subcommands in `--help` output, mostly under `reconfigure`. ([#10848](https://github.com/certbot/certbot/issues/10848))
+- Updates the josepy version used in both certbot and acme to 2.4.0, which addresses two high-impact security vulnerabilities:
+  * https://github.com/certbot/josepy/security/advisories/GHSA-9vrr-mv4r-2xhg
+  * https://github.com/certbot/josepy/security/advisories/GHSA-8x3q-h44v-5jrc
+
+  Most users of Certbot are unaffected by these. Users of acme who parse untrusted input, such as ACME servers, should update to acme v5.12.0.
+
+  ([#10870](https://github.com/certbot/certbot/issues/10870))
+
+
 ## 5.11.0 - 2026-12-08
 
 ### Changed
