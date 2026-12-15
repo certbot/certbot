@@ -1,0 +1,1 @@
+Updates the josepy version used in both certbot and acme to 2.4.0, which addresses two high-impact security vulnerabilities.
