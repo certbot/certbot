@@ -323,6 +323,13 @@ class RegistrationTest(unittest.TestCase):
         from acme.messages import Registration
         hash(Registration.from_json(self.jobj_from))
 
+    def test_errors_on_private_keys(self):
+        from acme.messages import Registration
+        from josepy.errors import DeserializationError
+        self.jobj_from['key'] = jose.JWKRSA(key=KEY).to_json()
+        with pytest.raises(DeserializationError):
+            Registration.from_json(self.jobj_from)
+
     def test_default_not_transmitted(self):
         from acme.messages import NewRegistration
         empty_new_reg = NewRegistration()

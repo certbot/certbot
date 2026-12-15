@@ -31,7 +31,7 @@ install_requires = [
     'configobj>=5.0.6',
     'cryptography>=47.0.0',
     'distro>=1.7.0',
-    'josepy>=2.0.0',
+    'josepy>=2.4.0',
     'parsedatetime>=2.6',
     'pyrfc3339',
     # This dependency needs to be added using environment markers to avoid its
