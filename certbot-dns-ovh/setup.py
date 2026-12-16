@@ -5,7 +5,7 @@ from setuptools import setup
 version = '5.13.0.dev0'
 
 install_requires = [
-    'dns-lexicon>=3.15.1,<=3.25.2',
+    'dns-lexicon>=3.15.1',
 ]
 
 if os.environ.get('SNAP_BUILD'):
@@ -23,4 +23,3 @@ setup(
     version=version,
     install_requires=install_requires,
 )
-
