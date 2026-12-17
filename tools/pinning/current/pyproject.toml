@@ -48,6 +48,11 @@ cython = [
     { version = ">=3.0", python = ">=3.13" }
 ]
 
+# dns-lexicon introduced a bug in 3.26.0 which broke renewal for certbot-dns-ovh
+# users (see https://github.com/certbot/certbot/discussions/10872), so
+# temporarily pin the version back to 3.25.2.
+dns-lexicon = "3.25.2"
+
 # setuptools-rust is a build dependency of cryptography, and since we don't have
 # a great way of pinning build dependencies, we simply list it here to ensure a
 # working version. Note: if build dependencies of setuptools-rust break at some
