@@ -1,1 +1,1 @@
-Fixed a regression in certbot-dns-ovh (https://github.com/certbot/certbot/discussions/10872) which was introduced by v3.26 of our dns-lexicon depdenency. For now we'll pin dns-lexicon to v3.25.2.
+Fixed a regression in certbot-dns-ovh (https://github.com/certbot/certbot/discussions/10872) which was introduced by v3.26 of our dns-lexicon dependency. For now we'll pin dns-lexicon to v3.25.2.
