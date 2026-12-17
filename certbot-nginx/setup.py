@@ -1,6 +1,6 @@
 from setuptools import setup
 
-version = '5.12.0'
+version = '5.12.1'
 
 install_requires = [
     # We specify the minimum certbot version as the current plugin
