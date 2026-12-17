@@ -2,7 +2,7 @@ import os
 
 from setuptools import setup
 
-version = '5.12.0'
+version = '5.12.1'
 
 install_requires = [
     'cloudflare>=4.0',
