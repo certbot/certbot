@@ -4,6 +4,13 @@ Certbot adheres to [Semantic Versioning](https://semver.org/).
 
 <!-- towncrier release notes start -->
 
+## 5.12.1 - 2026-12-17
+
+### Fixed
+
+- Fixed a regression in certbot-dns-ovh (https://github.com/certbot/certbot/discussions/10872) which was introduced by v3.26 of our dns-lexicon dependency. For now we'll pin dns-lexicon to v3.25.2. ([#10873](https://github.com/certbot/certbot/issues/10873))
+
+
 ## 5.12.0 - 2026-12-15
 
 ### Added
