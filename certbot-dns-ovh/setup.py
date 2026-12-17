@@ -23,4 +23,3 @@ setup(
     version=version,
     install_requires=install_requires,
 )
-
