@@ -6,7 +6,56 @@ different environments like this is actually quite tricky though and the files
 under this directory make a somewhat reasonable, best effort approach to solve
 this problem.
 
-## Python packaging background
+## High-level overview
+
+For all direct dependencies of `certbot`, `acme`, or any of the `certbot-*`
+plugins, a lower bound for API/feature compatibility should be placed in that
+subproject's `setup.py` or `pyproject.toml` file (check which one has
+dependencies listed in it). This should be written as a range (e.g.
+`cryptography>=47.0.0`), which allows greater flexibility for distro maintainers
+to package specific dependency versions. Upper-bounds (e.g.
+`cryptography<=51.0.0`) are [generally frowned
+upon](https://iscinumpy.dev/post/bound-version-constraints/); if you find
+yourself wishing for an upper-bound, what you probably want is an exact pinned
+version in `tools/pinning/current`.
+
+Any version specification beyond lower bounds for direct dependencies should
+probably be pinned in the `pyproject.toml` file of either
+`tools/pinning/oldest` (for fixing our `-oldest` tests) or
+`tools/pinning/current` (for everything else). Some examples of when you might
+want to pin a version here are:
+
+* transitive dependency versions
+* specifying exact versions or specific version ranges for our snap packages
+* ensuring our tests use a specific dependency version, or preventing upstream
+  dependency churn from breaking our tests
+* holding back a dependency to an exact version to prevent breakage in our
+  software
+
+### Running the repinning scripts
+
+When changes happen to any of the `setup.py` or `pyproject.toml` files in a
+subproject or the pinning directories, you'll want to run both of the repinning
+scripts with Certbot's `venv` active:
+
+```
+source venv/bin/activate
+tools/pinning/current/repin.sh
+tools/pinning/oldest/repin.sh
+```
+
+This will run Poetry to solve a new set of dependencies for our oldest
+(`tools/oldest_constraints.txt`) and current (`tools/requirements.txt`)
+environments. These updated files should then be committed to the project.
+
+### Dependabot warnings
+
+From time to time, we'll need to update the versions of our dependencies listed
+in our requirements files, usually due to Github Dependabot warnings. To do
+this, update that dependency's pinned range (if one exists), then run both
+repinning scripts, and commit the results.
+
+## Why do we have this complicated pinning system, anyway?
 
 ### Sdists and wheels
 
