@@ -21,6 +21,7 @@ Authors
 * [Amir Omidi](https://github.com/aaomidi)
 * [Amjad Mashaal](https://github.com/TheNavigat)
 * [amplifi](https://github.com/amplifi)
+* [Andi McClure](https://github.com/mcclure)
 * [Andrew Murray](https://github.com/radarhere)
 * [Andrzej Górski](https://github.com/andrzej3393)
 * [Anna Glasgall](https://github.com/aglasgall)
