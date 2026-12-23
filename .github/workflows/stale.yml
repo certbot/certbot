@@ -10,7 +10,7 @@ jobs:
   stale:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/stale@v6
+      - uses: actions/stale@v6.0.1
         with:
           # Idle number of days before marking issues stale
           days-before-issue-stale: 365
